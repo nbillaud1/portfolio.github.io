@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nathan Billaud, lecteur cassette</title>
+<link rel="stylesheet" href="../vendor/fonts/bricolage-grotesque/standard.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": {
+  "three": "../vendor/three/three.module.js",
+  "postprocessing": "../vendor/postprocessing/index.js",
+  "smplr": "../vendor/smplr/index.mjs"
+} }</script>
+</head>
+<body>
+<noscript><p id="noscript">Cette version demande JavaScript. <a href="../simple/">Version classique</a>.</p></noscript>
+<div id="fallback" hidden></div>
+<div id="screen" role="region" aria-live="polite" aria-label="Écran du lecteur" tabindex="-1"></div>
+<nav id="keys" aria-label="Parties du portfolio"></nav>
+<button id="back" hidden></button>
+<div id="shelfList" role="group" aria-label="Projets" hidden></div>
+
+<script src="../data.js"></script>
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

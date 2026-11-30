@@ -404,3 +404,22 @@ const COMPETENCES = [
         ]
     }
 ];
+
+
+// Textes de la version 3 « lecteur cassette » (v3/). Chaque texte est affiché tel quel.
+const TEXTES_V3 = {
+    onglet: "Nathan Billaud, lecteur cassette",
+    bienvenue: "Bienvenue",
+    bienvenueSous: "Choisissez une touche pour lancer une cassette.",
+    retour: "Retour",
+    face: "Face A",
+    // Touches du lecteur, et titres des cassettes de l'étagère des parties
+    touches: { presentation: "Présentation", projets: "Projets", experiences: "Expériences", competences: "Compétences", classique: "Classique" },
+    son: "Son",                                   // bouton de son (J3)
+    muet: "Muet",                                 // bouton de son coupé (J3)
+    chargement: "Chargement…",
+    aCompleter: "À compléter",                    // valeur factice des projets : masquée sur les cassettes et la fiche
+    aVenir: "Cette partie arrive bientôt.",       // repli si une partie n'a pas de vue
+    sansWebgl: "Votre navigateur n'affiche pas la 3D.",
+    sansWebglLien: "Voir la version classique"
+};
