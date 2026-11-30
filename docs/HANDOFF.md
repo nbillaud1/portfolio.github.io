@@ -39,7 +39,7 @@ Git : 7fdd27f avant la v3. Plafond 8 Ko.
 2. Si la maquette n'est pas terminée : relancer `docs/briefs/01-maquette.md` (dia-executant, sonnet). Sinon : la vérifier, puis point d'étape « Continuer (= maquette validée) / Ajuster / Arrêter ».
 
 ## En attente de Nathan
-- Rien.
+- 2026-11-30 : validation de la maquette ajustée (étagère des parties + étagère projets 3D, correction de la taille au chargement), vérifiée par Diapason : Expériences par l étagère, Projets, choix ERP IUT au clic 3D, Retour, console propre. Non essayé : mobile 375 px après ajustement, reduced-motion.
 
 ## Coûts mesurés
 - Quota au lancement de la maquette : 5 h 6 %, hebdo 7 %.

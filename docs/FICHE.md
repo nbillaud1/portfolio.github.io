@@ -17,9 +17,9 @@ Une page, en mots simples. Rien n'est construit avant validation.
 - Fonctions MVP :
   1. Entrée automatique : pendant le chargement, la caméra part de derrière l'appareil (dans le noir) et passe devant. L'appareil s'allume (LED, écran) avec un message de bienvenue, sans son. La musique démarre au premier clic sur une touche.
   2. Cinq touches = cinq parties, de gauche à droite : Présentation (+ contact), Projets, Expériences, Compétences, Version classique (vers `simple/`).
-  3. Changement de partie : la cassette s'éjecte, travelling autour de l'appareil pendant l'échange, la nouvelle cassette entre avec le nom de la partie sur l'étiquette.
+  3. Changement de partie : la cassette en place s'éjecte, la caméra va à une étagère des parties, la cassette de la bonne partie en sort et vient s'installer dans l'appareil, retour devant.
   4. Écran : texte sur verre dépoli, bobines qui tournent derrière.
-  5. Projets : la caméra se centre sur une étagère de cassettes (une par projet) et on choisit là-bas. La cassette choisie entre dans l'appareil, puis la caméra plonge dans l'écran, qui affiche la fiche du projet. Retour : la caméra recule.
+  5. Projets : la caméra se centre sur une étagère 3D de cassettes debout, vue de biais (comme l'aperçu du 2026-11-30, une par projet) et on choisit là-bas. La cassette choisie entre dans l'appareil, puis la caméra plonge dans l'écran, qui affiche la fiche du projet. Retour : la caméra recule.
   6. Son : musique du moteur existant (un genre par partie) + bruits mécaniques (touches, moteur, bande).
   7. Mobile : même 3D, caméra cadrée serrée, travellings raccourcis.
 - Plus tard : VU-mètre des LED qui suit la musique, compteur de bande comme indicateur de page, molette = avance ou rembobinage des bobines.
@@ -39,7 +39,7 @@ Une page, en mots simples. Rien n'est construit avant validation.
 | Publication | pas pour l'instant ; `v3/`, place définitive décidée plus tard | 2026-11-30 (Nathan) |
 | Touches | 1 touche = 1 partie | 2026-11-30 (Nathan) |
 | Parties | Présentation (+ contact), Projets, Expériences, Compétences, Version classique : 5 touches | 2026-11-30 (Nathan) |
-| Changement de partie | éjection, travelling autour de l'appareil, nouvelle cassette étiquetée | 2026-11-30 (Nathan) |
+| Changement de partie | éjection, travelling vers l'étagère des parties, la bonne cassette s'installe | 2026-11-30 (Nathan, remplace « orbite autour de l'appareil ») |
 | Vue projet | étagère, puis cassette dans l'appareil, puis plongée dans l'écran | 2026-11-30 (Nathan, après aperçu) |
 | Entrée | plan automatique, son au premier clic | 2026-11-30 (Nathan) |
 | Son | musique + bruits mécaniques | 2026-11-30 (Nathan) |
@@ -48,7 +48,7 @@ Une page, en mots simples. Rien n'est construit avant validation.
 | Mobile | 3D adaptée | 2026-11-30 (Nathan) |
 | Échéance | aucune | 2026-11-30 (Nathan) |
 
-Changements après validation : aucun
+Changements après validation : 2026-11-30, changement de partie par l'étagère des parties et étagère projets en 3D comme l'aperçu ; demandé par Nathan, donc revalidé le 2026-11-30.
 
 ## 5. Suite
 - Étape suivante et coût : maquette cliquable (entrée, Présentation, Projets avec étagère et plongée, Expériences, Compétences), à partir de l'aperçu. Un exécutant sonnet, environ 100 à 165 k tokens, soit 6 à 11 points de la fenêtre de 5 h (repère HelpOSum, non mesuré ici). Ensuite conception (opus, environ 40 k), puis 2 à 3 jalons l'un après l'autre. Total estimé : 2 à 3 fenêtres de 5 h.

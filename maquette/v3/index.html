@@ -166,15 +166,24 @@ const keyMeshes = SECTIONS.map((id, i) => {
   const p = new THREE.Mesh(new THREE.PlaneGeometry(1, .25), new THREE.MeshBasicMaterial({ map: t, transparent: true })); p.position.set(x, -1.48, .61); scene.add(p);
   k.userData = { id, x }; return k; });
 
-// ---- Étagère de cassettes (un par projet) ------------------------------------------------------------
-const COLS = isMobile() ? 2 : 3, ROWS = Math.ceil(PROJECTS.length / COLS), DX = 2.3, DY = 1.5;
-const rack = new THREE.Group(); rack.position.set(9, 0, 0); rack.visible = false; scene.add(rack);
-const RACK_W = COLS * DX + .6, RACK_H = ROWS * DY + .6;
-box(RACK_W, RACK_H, .2, mat(0x23252b, { roughness: .7 }), 0, 0, -.3, rack);
-const tapes = PROJECTS.map((p, i) => {
-  const c = makeCassette(p.title, p.kind && p.kind !== "À compléter" ? p.kind : TEXTES_V3.face);
-  c.scale.setScalar(.5); c.userData.home = new THREE.Vector3(((i % COLS) - (COLS - 1) / 2) * DX, (((ROWS - 1) / 2) - Math.floor(i / COLS)) * DY, 0);
-  c.position.copy(c.userData.home); c.userData.slot = i; rack.add(c); return c; });
+// ---- Deux étagères 3D de part et d'autre du lecteur : projets (droite) et parties (gauche) -------------
+// Cassettes debout sur la tranche, en rangée, étagère tournée de ±0,5 rad (comme l'aperçu)
+function makeShelf(x, side, items, subOf) {
+  const g = new THREE.Group(), sp = isMobile() ? .85 : 1.15, L = items.length * sp;
+  g.position.set(x, 0, 0); g.rotation.y = -.5 * side; scene.add(g);
+  box(L + .8, .14, 2.4, mat(0x2a2c33, { roughness: .6, metalness: .3 }), 0, -.75, 0, g);
+  box(L + .8, 1.9, .14, mat(0x23252b, { roughness: .7 }), 0, .2, -1.2, g);
+  box(.14, 1.9, 2.4, mat(0x2a2c33, { roughness: .6 }), -(L + .8) / 2, .2, 0, g); box(.14, 1.9, 2.4, mat(0x2a2c33, { roughness: .6 }), (L + .8) / 2, .2, 0, g);
+  g.userData.length = L; g.userData.tapes = items.map((title, i) => {
+    const c = makeCassette(title, subOf(i)); c.scale.setScalar(.5); c.rotation.y = side; // face tournée vers la caméra, de biais
+    c.userData = { ...c.userData, shelf: g, home: new THREE.Vector3(-(L - sp) / 2 + i * sp, 0, 0), homeRot: side };
+    c.position.copy(c.userData.home); g.add(c); return c; });
+  return g;
+}
+const projShelf = makeShelf(9, 1, PROJECTS.map(p => p.title), i => PROJECTS[i].kind && PROJECTS[i].kind !== "À compléter" ? PROJECTS[i].kind : TEXTES_V3.face);
+const secShelf = makeShelf(-9, -1, ["presentation", "experiences", "competences"].map(id => TEXTES_V3.touches[id]), () => TEXTES_V3.face);
+const tapes = projShelf.userData.tapes.map((t, i) => (t.userData.proj = i, t));
+const secTapes = { presentation: secShelf.userData.tapes[0], experiences: secShelf.userData.tapes[1], competences: secShelf.userData.tapes[2] };
 
 // ---- Caméra : pose (position + cible) autour du lecteur, plus un angle d'orbite -----------------------
 const pose = { pos: new THREE.Vector3(), look: new THREE.Vector3() }, S = { orbit: Math.PI, light: .2, on: 0, panel: 0 };
@@ -183,7 +192,10 @@ function frontPose() {
   if (isMobile()) { const d = fitDist(6.6, 5.4); return { pos: new THREE.Vector3(0, 2.2, d), look: new THREE.Vector3(0, 2.2, 0) }; } // appareil bas, écran haut, touches sous le pouce
   const d = fitDist(7.2, 6.6); return { pos: new THREE.Vector3(0, 0, d), look: new THREE.Vector3(0, .1, 0) };
 }
-function shelfPose() { const d = fitDist(RACK_W + 1, RACK_H + (isMobile() ? 3.2 : 2.4)); return { pos: new THREE.Vector3(9, 0, d), look: new THREE.Vector3(9, 0, 0) }; }
+function shelfPose(sh) { // étagère entière dans le champ, vue de biais
+  const L = sh.userData.length * .9 + 2.6, d = fitDist(L, isMobile() ? 5 : 4.6) * 1.1, side = sh.position.x > 0 ? 1 : -1;
+  return { pos: new THREE.Vector3(sh.position.x - side * 1.5, 2.2, d), look: new THREE.Vector3(sh.position.x, -.1, 0) };
+}
 function divePose() { // la fenêtre occupe ~90 % de la vue
   const a = innerWidth / innerHeight, d = Math.max(1.3 / (.9 * TAN), 2.15 / (.9 * TAN * a));
   return { pos: new THREE.Vector3(0, .55, .95 + d), look: new THREE.Vector3(0, .55, .95) }; }
@@ -197,11 +209,25 @@ function moveCam(to, sec) { const p0 = pose.pos.clone(), l0 = pose.look.clone();
 const short = () => isMobile() ? .75 : 1; // travellings raccourcis sur mobile
 
 // ---- État et cassette courante -----------------------------------------------------------------------
-let current = null, mode = "section", cur = "presentation", openProject = -1, busy = true, prevSection = "presentation";
-const insert = async (c, sec) => { scene.add(c); c.position.set(SLOT.x, SLOT.y + 3.4, SLOT.z); c.scale.setScalar(1); c.rotation.set(0, 0, 0); current = c;
-  await anim(sec, k => c.position.y = SLOT.y + 3.4 * (1 - k)); };
-const eject = async sec => { const c = current; if (!c) return; await anim(sec, k => c.position.y = SLOT.y + 3.4 * k, "power2.in"); current = null;
-  if (c.userData.slot !== undefined) { rack.attach(c); c.position.copy(c.userData.home); c.rotation.set(0, 0, 0); c.scale.setScalar(.5); } else scene.remove(c); };
+let current = null, mode = "section", cur = "presentation", busy = true, prevSection = "presentation";
+const LIFT = .6;
+// Éjecte la cassette de l'appareil (vers le haut) et la rend ; stow() la repose sur son étagère
+async function eject(sec) { const c = current; if (!c) return null; await anim(sec, k => c.position.y = SLOT.y + 3.4 * k, "power2.in"); current = null; return c; }
+function stow(c, lifted) { c.userData.shelf.add(c); c.position.copy(c.userData.home); if (lifted) c.position.y += LIFT; c.rotation.set(0, c.userData.homeRot, 0); c.scale.setScalar(.5); }
+const dropTo = (c, sec) => { const y0 = c.position.y; return anim(sec, k => c.position.y = y0 + (c.userData.home.y - y0) * k); };
+// La caméra va à l'étagère sh ; la cassette éjectée (ej) retourne sur son étagère (relevée si c'est celle-ci, puis posée)
+async function visit(sh, ej) {
+  const same = ej && ej.userData.shelf === sh; if (ej) stow(ej, same);
+  await moveCam(shelfPose(sh), 1 * short()); if (same) await dropTo(ej, .25 * short());
+}
+// La caméra est à l'étagère de t : t sort, vole jusqu'à l'appareil, s'installe ; la caméra revient de face
+async function bring(t) {
+  const y0 = t.position.y; await anim(.3 * short(), k => t.position.y = y0 + LIFT * k);
+  scene.attach(t); const q0 = t.position.clone(), r0 = t.rotation.y, s0 = t.scale.x, f = frontPose(), pc0 = pose.pos.clone(), l0 = pose.look.clone();
+  await anim(1 * short(), k => { t.position.lerpVectors(q0, SLOT, k); t.position.y += Math.sin(k * Math.PI) * 1.2; t.rotation.y = r0 * (1 - k); t.scale.setScalar(s0 + (1 - s0) * k);
+    pose.pos.lerpVectors(pc0, f.pos, k); pose.look.lerpVectors(l0, f.look, k); });
+  t.rotation.set(0, 0, 0); t.position.copy(SLOT); current = t;
+}
 
 // ---- Écran de verre ------------------------------------------------------------------------------------
 const scr = $("screen");
@@ -250,28 +276,17 @@ function latch(id) { if (keyDown.latched && keyDown.latched !== id) setKey(keyDo
   keyBtns.forEach((b, i) => b.toggleAttribute("aria-current", SECTIONS[i] === id)); }
 
 async function press(id) {
-  if (busy) return;
+  if (busy) return; // touches ignorées pendant un changement
   if (id === "classique") { await anim(.15, k => keyMeshes[4].position.z = keyZ.rest - .12 * Math.sin(k * Math.PI)); location.href = "../../simple/"; return; }
-  if (id === cur && mode === "section") return;
+  if ((id === cur && mode === "section") || (id === "projets" && mode === "shelf")) return;
   busy = true; latch(id); hidePanel(); $("back").hidden = true; $("shelfList").hidden = true; keyBox.hidden = false;
-  if (id === "projets") await enterShelf(); else await swap(id);
+  // 1. éjection (la caméra recule de face si on vient de la fiche)  2. travelling vers l'étagère  3. choix, vol, retour de face
+  const ej = current ? (await Promise.all([eject(.4 * short()), mode !== "section" ? moveCam(frontPose(), .5 * short()) : null]))[0] : null;
+  if (id === "projets") { await visit(projShelf, ej); mode = "shelf"; showShelfUI(); }
+  else { await visit(secShelf, ej); await bring(secTapes[id]); mode = "section"; prevSection = id; showPanel(VIEWS[id]()); }
   cur = id; busy = false;
 }
-
-// Changement de partie : éjection, orbite courte autour de l'appareil, nouvelle cassette, retour de face (~1,5 s)
-async function swap(id) {
-  const dir = Math.random() < .5 ? -1 : 1, ang = isMobile() ? .55 : .95, wasOther = mode !== "section", f = frontPose();
-  await Promise.all([eject(.45 * short()), tweenProp(S, "orbit", dir * ang, .75 * short()), wasOther ? moveCam(f, .75 * short()) : null]);
-  rack.visible = false; mode = "section"; openProject = -1;
-  await insert(makeCassette(TEXTES_V3.touches[id]), .45 * short());
-  await tweenProp(S, "orbit", 0, .75 * short());
-  prevSection = id; showPanel(VIEWS[id]());
-}
-
-// Projets : travelling vers l'étagère, choix d'une cassette
-async function enterShelf() {
-  await eject(.45 * short()); rack.visible = true; mode = "shelf";
-  await Promise.all([tweenProp(S, "orbit", 0, .3), moveCam(shelfPose(), 1.1 * short())]);
+function showShelfUI() {
   $("back").textContent = TEXTES_V3.retour; $("back").hidden = false; keyBox.hidden = true;
   const sl = $("shelfList"); sl.innerHTML = ""; PROJECTS.forEach((p, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = p.title; b.onclick = () => chooseProject(i); sl.append(b); }); sl.hidden = false;
   sl.firstChild.focus({ preventScroll: true });
@@ -279,25 +294,17 @@ async function enterShelf() {
 async function chooseProject(i) {
   if (busy || mode !== "shelf") return;
   busy = true; $("shelfList").hidden = true; $("back").hidden = true;
-  const t = tapes[i]; scene.attach(t); const p0 = t.position.clone(), s0 = t.scale.x, f = frontPose();
-  await tweenLift(t, .35);
-  const pc0 = pose.pos.clone(), l0 = pose.look.clone(), q0 = t.position.clone();
-  await anim(1.3 * short(), k => { t.position.lerpVectors(q0, SLOT, k); t.position.y += Math.sin(k * Math.PI) * 1.2; t.scale.setScalar(s0 + (1 - s0) * k);
-    pose.pos.lerpVectors(pc0, f.pos, k); pose.look.lerpVectors(l0, f.look, k); });
-  current = t; rack.visible = false; mode = "project"; openProject = i;
+  await bring(tapes[i]); mode = "project";
   await moveCam(divePose(), 1 * short());
   showPanel(projectView(PROJECTS[i])); $("back").hidden = false; busy = false; scr.focus({ preventScroll: true });
 }
-const tweenLift = (t, sec) => { const y0 = t.position.y; return anim(sec, k => t.position.y = y0 + .6 * k); };
-
 // Retour : de la fiche vers l'étagère, ou de l'étagère vers la partie précédente
 async function back() {
-  if (busy) return; busy = true; hidePanel(); $("back").hidden = true;
+  if (busy) return; hidePanel(); $("back").hidden = true;
   if (mode === "project") {
-    await moveCam(frontPose(), .9 * short());
-    await eject(.45 * short()); rack.visible = true; mode = "shelf"; openProject = -1;
-    await moveCam(shelfPose(), 1.1 * short()); $("back").hidden = false; $("shelfList").hidden = false; $("shelfList").firstChild.focus({ preventScroll: true }); busy = false;
-  } else { busy = false; keyBox.hidden = false; $("shelfList").hidden = true; cur = "projets"; await press(prevSection === "projets" ? "presentation" : prevSection); }
+    busy = true; const [ej] = await Promise.all([eject(.4 * short()), moveCam(frontPose(), .6 * short())]);
+    await visit(projShelf, ej); mode = "shelf"; busy = false; showShelfUI();
+  } else { $("shelfList").hidden = true; keyBox.hidden = false; cur = "projets"; await press(prevSection); }
 }
 $("back").onclick = back;
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("back").hidden) back(); });
@@ -305,10 +312,10 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("back").hidden) 
 // Raycast : touches et cassettes de l'étagère
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 function pick(e, objs) { ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera); return ray.intersectObjects(objs, true)[0]; }
-const owner = o => { while (o && o.userData.slot === undefined) o = o.parent; return o; };
+const owner = o => { while (o && o.userData.proj === undefined) o = o.parent; return o; };
 renderer.domElement.addEventListener("click", e => {
   if (busy) return;
-  if (mode === "shelf") { const h = pick(e, tapes); if (h) chooseProject(owner(h.object).userData.slot); return; }
+  if (mode === "shelf") { const h = pick(e, tapes); if (h) chooseProject(owner(h.object).userData.proj); return; }
   const h = pick(e, keyMeshes); if (h) press(h.object.userData.id);
 });
 renderer.domElement.addEventListener("pointermove", e => { if (e.pointerType === "touch") return;
@@ -323,9 +330,11 @@ function placeKeys() {
     Object.assign(keyBtns[i].style, { left: x1 + "px", top: y1 + "px", width: Math.max(0, x2 - x1) + "px", height: Math.max(0, y2 - y1) + "px" }); }); }
 
 // ---- Boucle ---------------------------------------------------------------------------------------------
-function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  if (!busy) { const p = mode === "shelf" ? shelfPose() : mode === "project" ? divePose() : frontPose(); pose.pos.copy(p.pos); pose.look.copy(p.look); } }
-addEventListener("resize", resize);
+function resize() { const cv = renderer.domElement, w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight; lastW = w; lastH = h;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (!busy) { const p = mode === "shelf" ? shelfPose(projShelf) : mode === "project" ? divePose() : frontPose(); pose.pos.copy(p.pos); pose.look.copy(p.look); } }
+let lastW = 0, lastH = 0;
+addEventListener("resize", resize); new ResizeObserver(resize).observe(renderer.domElement);
 const clock = new THREE.Clock(), Y = new THREE.Vector3(0, 1, 0);
 renderer.setAnimationLoop(() => {
   const dt = clock.getDelta(), t = clock.elapsedTime;
@@ -333,7 +342,8 @@ renderer.setAnimationLoop(() => {
   windowPlate.material.emissiveIntensity = .35 * S.on; glow.intensity = 6 * S.on;
   leds.forEach((l, i) => l.material.emissiveIntensity = S.on * (reduce ? .9 : .3 + .7 * (Math.sin(t * 6 + i * 1.7) > (i - 2) * .3 ? 1 : 0)));
   if (!reduce && S.on && current) current.userData.reels.forEach((r, i) => r.rotation.z -= dt * (i ? 1.6 : 1.1));
-  tapes.forEach(c => { if (c.parent === rack) c.position.z += ((c.userData.hover ? .3 : 0) - c.position.z) * .2; });
+  if (renderer.domElement.clientWidth !== lastW || renderer.domElement.clientHeight !== lastH) resize(); // filet : taille réelle du canvas
+  if (!busy && mode === "shelf") tapes.forEach(c => c.position.y += (c.userData.home.y + (c.userData.hover ? .45 : 0) - c.position.y) * .2);
   camera.position.copy(pose.pos).applyAxisAngle(Y, S.orbit); camera.lookAt(pose.look);
   renderer.render(scene, camera); placeScreen(); placeKeys();
 });
@@ -341,7 +351,7 @@ renderer.setAnimationLoop(() => {
 // ---- Entrée automatique : derrière l'appareil dans le noir, travelling vers l'avant, allumage ------------
 resize(); keyBox.hidden = true;
 { const f = frontPose(); pose.pos.copy(f.pos); pose.look.copy(f.look); }
-current = makeCassette(TEXTES_V3.touches.presentation); current.position.copy(SLOT); scene.add(current);
+current = secTapes.presentation; scene.attach(current); current.position.copy(SLOT); current.rotation.set(0, 0, 0); current.scale.setScalar(1);
 (async () => {
   if (reduce) { S.orbit = 0; S.light = 1; }
   else await Promise.all([tweenProp(S, "orbit", 0, isMobile() ? 3.2 : 4, "power2.inOut"), tweenProp(S, "light", 1, 3.6, "power1.in")]);
