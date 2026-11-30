@@ -98,7 +98,8 @@ function html(i) {
 }
 
 // Ondes du fond : chaque ligne part du centre (sous le disque) vers les deux bords ; data-loin sert à tracer le centre d'abord.
-function ondes(svg) {
+// Aussi utilisé par l'écran d'entrée (js/ui.js).
+export function ondes(svg) {
   const w = innerWidth, h = innerHeight, cx = w / 2, n = Math.max(12, Math.round(h / 30));
   let d = '';
   for (let i = 0; i < n; i++) {
@@ -217,8 +218,9 @@ export function createFiche({ reduced, stop, start, derriere }) {
       .to(vol, { x: -sortie / 2, duration: 1.1, ease: 'sine.inOut' }, 'sortie')
       // 3. La pochette s'efface, le vinyle revient au centre et accélère ; en tournant vite, il trace les ondes du fond.
       .addLabel('tour', 'sortie+=0.85')
-      .to(manchon, { xPercent: -30, scale: 0.96, opacity: 0, duration: 0.9, ease: 'sine.inOut' }, 'tour')
+      .to(manchon, { xPercent: -35, scale: 0.96, opacity: 0, duration: 0.5, ease: 'power2.in' }, 'tour')
       .to(vol, { x: -sortie, duration: 1.0, ease: 'sine.inOut' }, 'tour')
+      .to(disque, { scale: 1.25, duration: 1.4, ease: 'sine.inOut' }, 'tour')
       .to(voile, { opacity: 1, duration: 0.9, ease: 'sine.inOut' }, 'tour')
       .to(rot, { v: 1400, duration: 1.6, ease: 'sine.inOut' }, 'tour')
       .to(etiquette, { filter: 'blur(1px)', duration: 1, ease: 'sine.inOut' }, 'tour+=0.6')

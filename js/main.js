@@ -118,9 +118,9 @@ function enter(silent) {
   // Le contexte audio est créé ici, dans le geste, avant tout await (AUDIO §1.2).
   audio.start({ silent });
   ui.syncPlayer(audio.state);
-  if (scene) scene.enter();
   gsap.ticker.add(loop);
-  ui.playEntry({});
+  // La nappe entre quand le noir s'ouvre, pour prendre le relais des ondes dessinées par le disque.
+  ui.playEntry({ depuis: silent ? btnMuet : btnEntrer, onOuvre: () => { if (scene) scene.enter(); } });
 }
 btnEntrer.addEventListener('click', () => enter(false));
 btnMuet.addEventListener('click', () => enter(true));

@@ -2,7 +2,7 @@
 // Réf. : docs/design/DA.md §5.
 import Lenis from 'lenis';
 import { GENRES } from './genres.js';
-import { createFiche, pochette } from './fiche.js';
+import { createFiche, pochette, ondes } from './fiche.js';
 
 const { gsap, ScrollTrigger, SplitText, CustomEase } = window;
 
@@ -387,18 +387,57 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
   });
 
   // ----- Entrée (DA §4.2) -----
-  function playEntry({ onDone }) {
+  // Le disque cliqué roule jusqu'au bout de son ovale, vient au centre en grossissant,
+  // puis accélère et trace les ondes (comme à l'ouverture d'une fiche projet).
+  function envol(disque) {
+    const entree = document.getElementById('entree');
+    const vinyle = disque.querySelector('.disque-vinyle');
+    const autres = [...entree.querySelectorAll('.entree-etiquette, .entree-nom, .disque')].filter((d) => d !== disque);
+    entree.style.pointerEvents = 'none';
+    disque.classList.add('roule'); // garde l'ovale et la phrase ouverts, même sans survol ni focus
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'entree-ondes');
+    svg.setAttribute('aria-hidden', 'true');
+    entree.prepend(svg);
+    const traits = ondes(svg);
+    const rD = disque.getBoundingClientRect(), rV = vinyle.getBoundingClientRect();
+    const roule = Math.max(0, rD.right - rV.right);
+    const tours = roule / (Math.PI * vinyle.offsetWidth) * 360; // roulement sans glisser
+    const dx = innerWidth / 2 - (rV.left + rV.width / 2), dy = innerHeight / 2 - (rV.top + rV.height / 2);
+    // Le reste de l'écran reste affiché pendant le roulement ; il s'efface quand le disque monte au centre.
+    return gsap.timeline()
+      .to(disque.querySelector('.disque-phrase'), { opacity: 0, duration: 0.4, ease: 'sine.inOut' }, 0.15)
+      .to(vinyle, { x: roule, rotation: tours, duration: 0.75, ease: 'sine.inOut' }, 0.05)
+      .addLabel('monte', 0.8)
+      .to(autres, { opacity: 0, duration: 0.45, ease: 'sine.inOut' }, 'monte')
+      .to(disque, { '--ovale': 0, duration: 0.35, ease: 'sine.inOut' }, 'monte')
+      .to(vinyle, { x: dx, y: dy, scale: 2.4, duration: 0.9, ease: 'power2.inOut' }, 'monte')
+      .to(vinyle, { rotation: tours + 1500, duration: 1.4, ease: 'power2.in' }, 'monte')
+      .fromTo(traits, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, ease: 'sine.out',
+        stagger: (k, t) => +t.dataset.loin * 0.4 }, 'monte+=0.35');
+  }
+
+  // Disque cliqué, noté avant le gestionnaire de main.js (phase de capture) : l'envol part du bon disque
+  // même si le navigateur sert encore un ancien main.js en cache, qui n'indique pas le disque.
+  let dernierDisque = null;
+  on(document.getElementById('entree'), 'click', (e) => { dernierDisque = e.target.closest('.disque'); }, true);
+
+  // « Simple » : même envol, puis la version simple.
+  const lienSimple = document.getElementById('lien-simple');
+  on(lienSimple, 'click', (e) => {
+    if (reduced || entered || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    entered = true;
+    envol(lienSimple).call(() => { location.href = lienSimple.href; }, null, '+=0.1');
+  });
+  // Retour arrière depuis la version simple : la page gardée en cache serait figée en plein envol.
+  on(window, 'pageshow', (e) => { if (e.persisted && entered) location.reload(); });
+
+  // onOuvre : lancer l'entrée de la nappe (scene.enter) au moment où le noir s'ouvre.
+  function playEntry({ depuis, onOuvre, onDone }) {
     entered = true;
     const entree = document.getElementById('entree');
-    const btn = document.getElementById('btn-entrer');
-    const fades = entree.querySelectorAll('.entree-etiquette, .entree-nom, .disque-phrase, .disque:not(#btn-entrer)');
-    const jauge = entree.querySelector('.entree-jauge');
-    const point = document.createElement('span');
-    point.className = 'entree-point';
-    // Le point de sortie naît au centre du disque « Entrer »
-    const r = btn.querySelector('.disque-vinyle').getBoundingClientRect();
-    point.style.left = `${r.left + r.width / 2}px`; point.style.top = `${r.top + r.height / 2}px`;
-    entree.appendChild(point);
+    const btn = depuis || dernierDisque || document.getElementById('btn-entrer');
     btn.blur();
     const finish = () => {
       entree.hidden = true;
@@ -410,28 +449,31 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
       onDone && onDone();
     };
     if (reduced) {
+      if (onOuvre) onOuvre();
       gsap.to(entree, { opacity: 0, duration: 0.8, onComplete: finish });
       platine.hidden = false; lecteur.hidden = false;
       gsap.fromTo([platine, lecteur], { opacity: 0 }, { opacity: 1, duration: 0.4, delay: 0.4 });
       gsap.delayedCall(0.8, () => reveal(0));
       return;
     }
-    const s = SplitText.create(btn.querySelector('.entree-btn-txt'), { type: 'chars', mask: 'chars' });
-    splits.push(s);
-    gsap.to(s.chars, { yPercent: -100, stagger: 0.02, duration: 0.3, ease: 'power3.in' });
-    gsap.to(btn.querySelector('.disque-vinyle'), { scale: 0.1, opacity: 0, duration: 0.38, ease: 'expo.in' });
-    gsap.to(fades, { opacity: 0, duration: 0.25 });
-    gsap.to(jauge, { scale: 0.6, opacity: 0, duration: 0.26, ease: 'expo.in', delay: 0.12 });
-    gsap.fromTo(point, { opacity: 0 }, { opacity: 1, duration: 0.01, delay: 0.38 });
-    gsap.to(point, { opacity: 0, duration: 0.3, delay: 0.39 });
-    gsap.delayedCall(0.38, () => entree.classList.add('parti'));
-    gsap.delayedCall(0.8, finish);
-    gsap.delayedCall(2.6, () => {
-      platine.hidden = false; lecteur.hidden = false;
-      // clearProps : un transform laissé sur .platine piégerait la grille fixe des secteurs sur mobile.
-      gsap.fromTo([platine, lecteur], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: 'onde', clearProps: 'transform' });
-    });
-    gsap.delayedCall(3.1, () => reveal(0));
+    // Après l'envol (≈ 3 s) : le disque s'efface au centre, le noir s'ouvre sur la nappe, les ondes dessinées s'y fondent.
+    // Puis les ondes dessinées deviennent la nappe de la Présentation : la nappe démarre son entrée
+    // (vue de dessus qui bascule en perspective) pendant que les ondes plates s'aplatissent vers son horizon et s'y fondent.
+    envol(btn)
+      .addLabel('ouvre', 'monte+=1.2')
+      .call(() => onOuvre && onOuvre(), null, 'ouvre')
+      .to(btn.querySelector('.disque-vinyle'), { scale: 3.2, opacity: 0, duration: 0.5, ease: 'sine.in' }, 'ouvre')
+      .to(entree, { backgroundColor: 'rgba(0, 0, 0, 0)', duration: 0.9, ease: 'sine.inOut' }, 'ouvre')
+      .to(entree.querySelector('.entree-ondes'), { scaleY: 0.3, y: innerHeight * 0.12, opacity: 0, transformOrigin: '50% 60%',
+        duration: 1.3, ease: 'sine.inOut' }, 'ouvre')
+      .call(() => entree.classList.add('parti'), null, 'ouvre')
+      .call(finish, null, 'ouvre+=1.3')
+      .call(() => {
+        platine.hidden = false; lecteur.hidden = false;
+        // clearProps : un transform laissé sur .platine piégerait la grille fixe des secteurs sur mobile.
+        gsap.fromTo([platine, lecteur], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: 'onde', clearProps: 'transform' });
+      }, null, 'ouvre+=1.1')
+      .call(() => reveal(0), null, 'ouvre+=1.4');
   }
 
   // ----- Image -----
