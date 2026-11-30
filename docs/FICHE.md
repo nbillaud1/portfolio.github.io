@@ -46,12 +46,13 @@ Une page, en mots simples. Rien n'est construit avant validation.
 | Modèle 3D | construit en code | 2026-11-30 (Nathan) |
 | Style | métal gris, fond sombre | 2026-11-30 (Nathan) |
 | Mobile | 3D adaptée | 2026-11-30 (Nathan) |
+| Réalisme | toujours en code, rendu soigné : bords arrondis, vis et grilles, métal brossé et plastique translucide (PBR), étiquettes manuscrites, éclairage d'ambiance, ombres douces, lueur des LED ; jalon dédié | 2026-11-30 (Nathan) |
 | Échéance | aucune | 2026-11-30 (Nathan) |
 
 Changements après validation : 2026-11-30, changement de partie par l'étagère des parties et étagère projets en 3D comme l'aperçu ; demandé par Nathan, donc revalidé le 2026-11-30.
 
 ## 5. Suite
 - Étape suivante et coût : maquette cliquable (entrée, Présentation, Projets avec étagère et plongée, Expériences, Compétences), à partir de l'aperçu. Un exécutant sonnet, environ 100 à 165 k tokens, soit 6 à 11 points de la fenêtre de 5 h (repère HelpOSum, non mesuré ici). Ensuite conception (opus, environ 40 k), puis 2 à 3 jalons l'un après l'autre. Total estimé : 2 à 3 fenêtres de 5 h.
-- Maquette validée : pas encore. Aperçu de la vue projet : `maquette/v3-apercu-projet.html` (artifact privé https://claude.ai/artifact/FvziZJtWwV4Dn3Y6nzpaki).
+- Maquette validée : `maquette/v3/index.html` (commit 18d5275), validée le 2026-11-30 par Nathan pour les mouvements et l'enchaînement ; le rendu des assets est à refaire (jalon réalisme).
 - Outils vus au cadrage : navigateur intégré (serveur `portfolio`), questions à boutons avec aperçu, Artifact privé. Figma présent mais non authentifié.
 - Questions ouvertes : mise en page de Présentation, Expériences et Compétences sur l'écran (tranchée par la maquette).

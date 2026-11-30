@@ -1,8 +1,8 @@
 # Handoff : Portfolio v3 « lecteur cassette » (2026-11-30)
 
 Dernière visite : 2026-11-30
-Jalon : maquette cliquable
-Fiche : validée le 2026-11-30 · Maquette : pas encore (aperçu vue projet : `maquette/v3-apercu-projet.html`)
+Jalon : conception (architecture et jalons)
+Fiche : validée le 2026-11-30 · Maquette : `maquette/v3/index.html` validée le 2026-11-30 (mouvements et enchaînement ; rendu à refaire)
 
 Ordre de lecture : `CLAUDE.md`, ce fichier, `docs/FICHE.md`.
 
@@ -25,7 +25,8 @@ Git : 7fdd27f avant la v3. Plafond 8 Ko.
 ## Agents lancés
 | Agent | Tâche | Modèle | Fichier | Statut | Brief | Coût |
 |---|---|---|---|---|---|---|
-| maquette | maquette cliquable v3 | sonnet | `maquette/v3/index.html` | terminé avec réserves (2026-11-30 : pas de son, Compétences et reduced-motion non vérifiés, aucune image projet dans simple/assets) | `docs/briefs/01-maquette.md` | non mesuré |
+| maquette | maquette cliquable v3 | sonnet | `maquette/v3/index.html` | terminé (2 passes, ≈ 180 k tokens au total) (2026-11-30 : pas de son, Compétences et reduced-motion non vérifiés, aucune image projet dans simple/assets) | `docs/briefs/01-maquette.md` | non mesuré |
+| conception | ARCHITECTURE.md et jalons | opus | `docs/ARCHITECTURE.md` | à lancer | `docs/briefs/02-conception.md` | estimé ≈ 60 k |
 
 ## Pistes abandonnées et pièges
 - L'onglet du navigateur intégré ouvert sur un fichier local (data:) n'a pas de réseau : passer par le serveur `portfolio` (port 5500).
@@ -33,13 +34,14 @@ Git : 7fdd27f avant la v3. Plafond 8 Ko.
 
 ## Décisions
 - 2026-11-30 : cadrage complet, voir la fiche (section 4).
+- 2026-11-30 : changement de partie par une étagère des parties (remplace l'orbite) ; étagère projets en 3D ; maquette validée ; réalisme en code soigné.
 
 ## Reprise immédiate
 1. Lire le quota et appliquer les seuils.
-2. Si la maquette n'est pas terminée : relancer `docs/briefs/01-maquette.md` (dia-executant, sonnet). Sinon : la vérifier, puis point d'étape « Continuer (= maquette validée) / Ajuster / Arrêter ».
+2. Lancer `docs/briefs/02-conception.md` (dia-concepteur, opus), puis vérifier `docs/ARCHITECTURE.md` et faire le point d'étape avec Nathan (jalons et coût).
 
 ## En attente de Nathan
-- 2026-11-30 : validation de la maquette ajustée (étagère des parties + étagère projets 3D, correction de la taille au chargement), vérifiée par Diapason : Expériences par l étagère, Projets, choix ERP IUT au clic 3D, Retour, console propre. Non essayé : mobile 375 px après ajustement, reduced-motion.
+- Rien (maquette validée le 2026-11-30 ; réalisme : en code, rendu soigné, jalon dédié).
 
 ## Coûts mesurés
-- Quota au lancement de la maquette : 5 h 6 %, hebdo 7 %.
+- Quota au lancement de la maquette : 5 h 6 %, hebdo 7 %. Après la maquette (2 passes) : 5 h 16 %, hebdo 8 %.
