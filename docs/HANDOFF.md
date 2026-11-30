@@ -25,7 +25,7 @@ Git : 7fdd27f avant la v3. Plafond 8 Ko.
 ## Agents lancés
 | Agent | Tâche | Modèle | Fichier | Statut | Brief | Coût |
 |---|---|---|---|---|---|---|
-| maquette | maquette cliquable v3 | sonnet | `maquette/v3/index.html` | en cours | `docs/briefs/01-maquette.md` | non mesuré |
+| maquette | maquette cliquable v3 | sonnet | `maquette/v3/index.html` | terminé avec réserves (2026-11-30 : pas de son, Compétences et reduced-motion non vérifiés, aucune image projet dans simple/assets) | `docs/briefs/01-maquette.md` | non mesuré |
 
 ## Pistes abandonnées et pièges
 - L'onglet du navigateur intégré ouvert sur un fichier local (data:) n'a pas de réseau : passer par le serveur `portfolio` (port 5500).
