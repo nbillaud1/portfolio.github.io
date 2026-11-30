@@ -2,6 +2,7 @@
 // Réf. : docs/design/DA.md §5.
 import Lenis from 'lenis';
 import { GENRES } from './genres.js';
+import { createFiche, pochette } from './fiche.js';
 
 const { gsap, ScrollTrigger, SplitText, CustomEase } = window;
 
@@ -46,8 +47,8 @@ export function renderContent(content) {
   $('[data-projets]').innerHTML = content.projets.map((p, i) => {
     const lien = p.liens[0];
     return `<li class="piste" data-app>
-      <a href="${esc(lien.url)}" target="_blank" rel="noopener" aria-label="${esc(p.titre)} (${esc(lien.type)}, nouvel onglet)">
-        <span class="piste-num">${String(i + 1).padStart(2, '0')}</span>
+      <a href="${esc(lien.url)}" data-fiche="${i}">
+        <span class="piste-num">${pochette(i)}</span>
         <span class="piste-titre">${esc(p.titre)}</span>
         <span class="piste-types">${p.kinds.map(esc).join(' / ')}</span>
         <span class="piste-fleche" aria-hidden="true">→</span>
@@ -221,7 +222,7 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.code === 'Space' && !(t && t.tagName === 'BUTTON')) { e.preventDefault(); audio.togglePause(); }
     else if (e.key === 'm' || e.key === 'M') audio.toggleMute();
-    else if (/^[1-9]$/.test(e.key) && +e.key <= GENRES.length) jumpTo(+e.key - 1);
+    else if (/^[1-9]$/.test(e.key) && +e.key <= GENRES.length && !fiche.ouvert) jumpTo(+e.key - 1);
   });
 
   function syncPlayer(st) {
@@ -364,6 +365,21 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
     // Filet de sécurité : rien ne reste invisible
     gsap.delayedCall(5, () => { if (current === i) items.forEach((el) => { if (getComputedStyle(el).opacity === '0') gsap.to(el, { opacity: 1, duration: 0.4 }); }); });
   }
+
+  // ----- Fiche d'un projet : un clic simple ouvre le panneau ; Ctrl/Cmd-clic garde la page du site simple -----
+  const fiche = createFiche({
+    reduced,
+    stop: () => lenis && lenis.stop(),
+    start: () => lenis && lenis.start(),
+    derriere: [main, platine],
+  });
+  document.querySelectorAll('[data-fiche]').forEach((a) => {
+    on(a, 'click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      fiche.ouvrir(+a.dataset.fiche, a);
+    });
+  });
 
   // Survol d'une piste : un anneau part dans la nappe
   document.querySelectorAll('.piste a').forEach((a) => {

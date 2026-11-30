@@ -72,6 +72,9 @@ const TEXTES = {
         precedent: "Projet précédent",
         suivant: "Projet suivant",
         captureAVenir: "Capture à venir",
+        // Inscriptions de la pochette et du vinyle (version musicale)
+        face: "Face A",
+        tours: "33 tours",
         // Titres des sections d'un projet (le texte de chaque section se met dans `sections` du projet)
         sections: {
             contexte: "Contexte",
@@ -134,7 +137,9 @@ const TEXTES_V2 = {
         note: "Référentiel du BUT Informatique, parcours RADCV.",
         niveau: "Niveau",                                    // affiché « Niveau : Confirmé. »
         technos: "Technos les plus présentes (projets et travaux d'école qui les citent)"
-    }
+    },
+    // Fiche d'un projet (panneau ouvert depuis la tracklist) : mêmes textes que la page projet du site simple
+    projet: TEXTES.pageProjet
 };
 
 // Affichage : site classique « role, org » ; version musicale : frise à gauche (point, period, puis role), org à droite.
