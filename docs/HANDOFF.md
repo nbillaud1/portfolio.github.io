@@ -27,6 +27,7 @@ Git : 7fdd27f avant la v3. Plafond 8 Ko.
 |---|---|---|---|---|---|---|
 | maquette | maquette cliquable v3 | sonnet | `maquette/v3/index.html` | terminé (2 passes, ≈ 180 k tokens au total) (2026-11-30 : pas de son, Compétences et reduced-motion non vérifiés, aucune image projet dans simple/assets) | `docs/briefs/01-maquette.md` | non mesuré |
 | conception | ARCHITECTURE.md et jalons | opus | `docs/ARCHITECTURE.md` | terminé 2026-11-30, vérifié (vendor r186 sans jsm, postprocessing 6.39.6, TONE_URL relatif, smplr en réseau) | `docs/briefs/02-conception.md` | 54 k tokens, 4 min, 5 h 17→21 % |
+| j0 | J0 squelette `v3/` + `TEXTES_V3` | sonnet | `v3/`, `docs/JOURNAL.md` | en cours (lancé 2026-11-30, 5 h 21 %) | `docs/briefs/03-j0.md` | estimé ≈ 120 k |
 
 ## Pistes abandonnées et pièges
 - L'onglet du navigateur intégré ouvert sur un fichier local (data:) n'a pas de réseau : passer par le serveur `portfolio` (port 5500).
@@ -34,14 +35,15 @@ Git : 7fdd27f avant la v3. Plafond 8 Ko.
 
 ## Décisions
 - 2026-11-30 : cadrage complet, voir la fiche (section 4).
+- 2026-11-30 : architecture validée (« Continuer ») ; Fraunces italique, bouton son visible + M, bruits à part sans toucher `audio.js` (fiche §4).
 - 2026-11-30 : changement de partie par une étagère des parties (remplace l'orbite) ; étagère projets en 3D ; maquette validée ; réalisme en code soigné.
 
 ## Reprise immédiate
-1. Obtenir la réponse de Nathan au point d'étape (jalons J0–J4 et 5 points ouverts, `docs/ARCHITECTURE.md` §5 et §7).
-2. Puis brief J0 (dia-executant, sonnet).
+1. Agent j0 en cours : vérifier `v3/` et `docs/JOURNAL.md` (critères §5 J0) dans le navigateur intégré, serveur `portfolio`.
+2. Point d'étape J0 avec Nathan, puis J1.
 
 ## En attente de Nathan
-- 2026-11-30 : point d'étape architecture (Continuer / Ajuster / Arrêter) et points ouverts §7.
+- Rien (point d'étape architecture répondu le 2026-11-30).
 
 ## Coûts mesurés
 - Quota au lancement de la maquette : 5 h 6 %, hebdo 7 %. Après la maquette (2 passes) : 5 h 16 %, hebdo 8 %.

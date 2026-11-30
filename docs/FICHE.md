@@ -50,6 +50,7 @@ Une page, en mots simples. Rien n'est construit avant validation.
 | Échéance | aucune | 2026-11-30 (Nathan) |
 
 Changements après validation : 2026-11-30, changement de partie par l'étagère des parties et étagère projets en 3D comme l'aperçu ; demandé par Nathan, donc revalidé le 2026-11-30.
+2026-11-30 (point d'étape architecture, Nathan) : étiquettes en Fraunces italique (pas de police manuscrite téléchargée) ; bouton muet/son visible sur l'appareil + raccourci M ; bruits mécaniques sur leur propre bus, `js/audio.js` non modifié.
 
 ## 5. Suite
 - Étape suivante et coût : maquette cliquable (entrée, Présentation, Projets avec étagère et plongée, Expériences, Compétences), à partir de l'aperçu. Un exécutant sonnet, environ 100 à 165 k tokens, soit 6 à 11 points de la fenêtre de 5 h (repère HelpOSum, non mesuré ici). Ensuite conception (opus, environ 40 k), puis 2 à 3 jalons l'un après l'autre. Total estimé : 2 à 3 fenêtres de 5 h.

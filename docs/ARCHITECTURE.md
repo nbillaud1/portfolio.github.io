@@ -117,3 +117,5 @@ Chaque jalon se mesure sur le serveur `portfolio` (`http://localhost:5500/v3/`),
 3. Bus des bruits mécaniques : sous le limiteur d'`audio.js` (il faudrait alors exporter `masterIn` en dehors de `debug`, donc modifier `audio.js`) ou à part ?
 4. Accepter que des instruments restent muets hors ligne (échantillons smplr) ?
 5. Seuils du palier C (largeur sous 768 px, 4 cœurs au plus) : à confirmer sur son téléphone.
+
+Réponses du 2026-11-30 : 1. Fraunces italique, rien à télécharger (Nathan). 2. Bouton visible + raccourci M (Nathan). 3. Bus à part, `audio.js` intact (Nathan). 4. Accepté par défaut, comme à la racine (délégué). 5. Seuils proposés gardés, à vérifier au J4 sur le téléphone de Nathan (délégué).
