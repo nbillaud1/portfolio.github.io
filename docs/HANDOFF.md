@@ -1,7 +1,7 @@
 # Handoff : Portfolio v3 « lecteur cassette » (2026-11-30)
 
-Dernière visite : 2026-11-30
-Jalon : conception (architecture et jalons)
+Dernière visite : 2026-11-30 (reprise, conception lancée)
+Jalon : conception terminée (`docs/ARCHITECTURE.md`), point d'étape avec Nathan
 Fiche : validée le 2026-11-30 · Maquette : `maquette/v3/index.html` validée le 2026-11-30 (mouvements et enchaînement ; rendu à refaire)
 
 Ordre de lecture : `CLAUDE.md`, ce fichier, `docs/FICHE.md`.
@@ -26,7 +26,7 @@ Git : 7fdd27f avant la v3. Plafond 8 Ko.
 | Agent | Tâche | Modèle | Fichier | Statut | Brief | Coût |
 |---|---|---|---|---|---|---|
 | maquette | maquette cliquable v3 | sonnet | `maquette/v3/index.html` | terminé (2 passes, ≈ 180 k tokens au total) (2026-11-30 : pas de son, Compétences et reduced-motion non vérifiés, aucune image projet dans simple/assets) | `docs/briefs/01-maquette.md` | non mesuré |
-| conception | ARCHITECTURE.md et jalons | opus | `docs/ARCHITECTURE.md` | à lancer | `docs/briefs/02-conception.md` | estimé ≈ 60 k |
+| conception | ARCHITECTURE.md et jalons | opus | `docs/ARCHITECTURE.md` | terminé 2026-11-30, vérifié (vendor r186 sans jsm, postprocessing 6.39.6, TONE_URL relatif, smplr en réseau) | `docs/briefs/02-conception.md` | 54 k tokens, 4 min, 5 h 17→21 % |
 
 ## Pistes abandonnées et pièges
 - L'onglet du navigateur intégré ouvert sur un fichier local (data:) n'a pas de réseau : passer par le serveur `portfolio` (port 5500).
@@ -37,11 +37,11 @@ Git : 7fdd27f avant la v3. Plafond 8 Ko.
 - 2026-11-30 : changement de partie par une étagère des parties (remplace l'orbite) ; étagère projets en 3D ; maquette validée ; réalisme en code soigné.
 
 ## Reprise immédiate
-1. Lire le quota et appliquer les seuils.
-2. Lancer `docs/briefs/02-conception.md` (dia-concepteur, opus), puis vérifier `docs/ARCHITECTURE.md` et faire le point d'étape avec Nathan (jalons et coût).
+1. Obtenir la réponse de Nathan au point d'étape (jalons J0–J4 et 5 points ouverts, `docs/ARCHITECTURE.md` §5 et §7).
+2. Puis brief J0 (dia-executant, sonnet).
 
 ## En attente de Nathan
-- Rien (maquette validée le 2026-11-30 ; réalisme : en code, rendu soigné, jalon dédié).
+- 2026-11-30 : point d'étape architecture (Continuer / Ajuster / Arrêter) et points ouverts §7.
 
 ## Coûts mesurés
 - Quota au lancement de la maquette : 5 h 6 %, hebdo 7 %. Après la maquette (2 passes) : 5 h 16 %, hebdo 8 %.
