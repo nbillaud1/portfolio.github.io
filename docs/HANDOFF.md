@@ -28,6 +28,7 @@ Git : 7fdd27f avant la v3. Plafond 8 Ko.
 | maquette | maquette cliquable v3 | sonnet | `maquette/v3/index.html` | terminé (2 passes, ≈ 180 k tokens au total) (2026-11-30 : pas de son, Compétences et reduced-motion non vérifiés, aucune image projet dans simple/assets) | `docs/briefs/01-maquette.md` | non mesuré |
 | conception | ARCHITECTURE.md et jalons | opus | `docs/ARCHITECTURE.md` | terminé 2026-11-30, vérifié (vendor r186 sans jsm, postprocessing 6.39.6, TONE_URL relatif, smplr en réseau) | `docs/briefs/02-conception.md` | 54 k tokens, 4 min, 5 h 17→21 % |
 | j0 | J0 squelette `v3/` + `TEXTES_V3` | sonnet | `v3/`, `docs/JOURNAL.md` | terminé et vérifié 2026-11-30 | `docs/briefs/03-j0.md` | 87 k tokens, 5,5 min |
+| j1 | J1 parcours complet + clavier | sonnet | `v3/`, `docs/JOURNAL.md` | en cours (lancé 2026-11-30, 5 h 27 %) | `docs/briefs/04-j1.md` | estimé ≈ 150 k |
 
 ## Pistes abandonnées et pièges
 - 2026-11-30 : un serveur tourne déjà sur 5500 (hors de cette session) ; `preview_start` bascule sur 5501 sans démarrer. Lire http://localhost:5500/ directement, sans y toucher.
@@ -40,7 +41,7 @@ Git : 7fdd27f avant la v3. Plafond 8 Ko.
 - 2026-11-30 : changement de partie par une étagère des parties (remplace l'orbite) ; étagère projets en 3D ; maquette validée ; réalisme en code soigné.
 
 ## Reprise immédiate
-1. Réponse de Nathan au point d'étape J0, puis brief J1 (dia-executant, sonnet, ≈ 120–165 k).
+1. Agent j1 en cours (Nathan a dit « Continuer avec J1 » le 2026-11-30) : vérifier J1 sur http://localhost:5500/v3/, puis point d'étape.
 2. À traiter au J1 : les touches HTML sont couvertes par le canvas (le clic passe par la 3D) ; vérifier clavier et focus.
 
 ## En attente de Nathan
