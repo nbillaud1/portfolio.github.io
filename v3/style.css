@@ -38,7 +38,7 @@ a, button { font-family: inherit; }
 #screen .welcome p { margin-inline: auto; }
 
 /* Touches : boutons invisibles superposés aux touches 3D (clavier, lecteurs d'écran) */
-#keys button { position: fixed; z-index: 4; margin: 0; padding: 0; border: 0; background: transparent; color: transparent; pointer-events: none; border-radius: 4px; }
+#keys button { position: fixed; z-index: 4; margin: 0; padding: 0; border: 0; background: transparent; color: transparent; cursor: pointer; border-radius: 4px; }
 #keys[hidden] { display: none; }
 
 /* Commandes en DOM : retour et liste de l'étagère */

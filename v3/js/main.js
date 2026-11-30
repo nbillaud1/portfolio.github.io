@@ -21,13 +21,20 @@ if (!renderer) { // pas de WebGL : lien vers la version classique
   const projShelf = makeShelf(9, 1, PROJECTS.map(p => p.title), i => PROJECTS[i].kind && PROJECTS[i].kind !== TEXTES_V3.aCompleter ? PROJECTS[i].kind : TEXTES_V3.face);
   const secShelf = makeShelf(-9, -1, ["presentation", "experiences", "competences"].map(id => TEXTES_V3.touches[id]), () => TEXTES_V3.face);
   const tapes = projShelf.userData.tapes.map((t, i) => (t.userData.proj = i, t));
+  console.info("shelf tapes", tapes.length, "PROJECTS", PROJECTS.length);
+  window.__v3 = { tapes, state, pose };
   const secTapes = { presentation: secShelf.userData.tapes[0], experiences: secShelf.userData.tapes[1], competences: secShelf.userData.tapes[2] };
 
   // ---- Touches : boutons réels posés sur les touches 3D ----
   const keyBox = $("keys"), scr = $("screen"), backBtn = $("back"), shelfList = $("shelfList");
   const keyBtns = SECTIONS.map(id => { const b = document.createElement("button"); b.type = "button"; b.textContent = TEXTES_V3.touches[id];
     b.addEventListener("click", () => press(id)); keyBox.append(b); return b; });
+  let kbd = false; // dernière entrée au clavier : le focus suit alors le panneau
+  addEventListener("keydown", () => kbd = true, true); addEventListener("pointerdown", () => kbd = false, true);
   const keyDown = { latched: null };
+  const arrows = (e, list) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], i = list.indexOf(document.activeElement);
+    if (d && i >= 0) { e.preventDefault(); list[(i + d + list.length) % list.length].focus(); } };
+  keyBox.addEventListener("keydown", e => arrows(e, keyBtns));
   const setKey = (id, latched) => { const k = dev.keyMeshes.find(m => m.userData.id === id); return anim(.15, p => k.position.z = latched ? KEY_Z.rest - (KEY_Z.rest - KEY_Z.down) * p : KEY_Z.rest + (KEY_Z.down - KEY_Z.rest) * (1 - p)); };
   function latch(id) { if (keyDown.latched && keyDown.latched !== id) setKey(keyDown.latched, false); if (keyDown.latched !== id) setKey(id, true); keyDown.latched = id;
     keyBtns.forEach((b, i) => b.toggleAttribute("aria-current", SECTIONS[i] === id)); }
@@ -41,11 +48,12 @@ if (!renderer) { // pas de WebGL : lien vers la version classique
     const ej = state.current ? (await Promise.all([eject(.4 * short()), state.mode !== "section" ? moveCam(frontPose(), .5 * short()) : null]))[0] : null;
     if (id === "projets") { await visit(projShelf, ej); state.mode = "shelf"; showShelfUI(); }
     else { await visit(secShelf, ej); await bring(secTapes[id]); state.mode = "section"; state.prevSection = id; showPanel((VIEWS[id] || placeholderView)()); }
-    state.cur = id; state.busy = false;
+    state.cur = id; state.busy = false; if (kbd && state.mode === "section") (scr.querySelector("h1") || scr).focus({ preventScroll: true });
   }
   function showShelfUI() {
     backBtn.textContent = TEXTES_V3.retour; backBtn.hidden = false; keyBox.hidden = true;
     shelfList.innerHTML = ""; PROJECTS.forEach((p, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = p.title; b.onclick = () => chooseProject(i); shelfList.append(b); });
+    shelfList.onkeydown = e => arrows(e, [...shelfList.children]);
     shelfList.hidden = false; shelfList.firstChild.focus({ preventScroll: true });
   }
   async function chooseProject(i) {
@@ -63,7 +71,8 @@ if (!renderer) { // pas de WebGL : lien vers la version classique
     } else { shelfList.hidden = true; keyBox.hidden = false; state.cur = "projets"; await press(state.prevSection); }
   }
   backBtn.onclick = back;
-  addEventListener("keydown", e => { if (e.key === "Escape" && !backBtn.hidden) back(); });
+  addEventListener("keydown", e => { if (e.key !== "Escape") return;
+    if (!backBtn.hidden) back(); else if (scr.contains(document.activeElement) && !keyBox.hidden) keyBtns[SECTIONS.indexOf(state.cur)].focus(); });
 
   // ---- Souris : touches et cassettes de l'étagère ----
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), cv = renderer.domElement;
