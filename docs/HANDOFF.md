@@ -1,6 +1,6 @@
 # Handoff : Portfolio v3 « lecteur cassette » (2026-11-30)
 
-Dernière visite : 2026-11-30 (reprise, conception lancée)
+Dernière visite : 2026-12-04 (J2 lancé ; dossier déplacé de OneDrive vers C:/Users/natbi/Desktop/progammation/BUT3/Portfolio)
 Jalon : J1 fait et vérifié ; prochain J2 (réalisme)
 Fiche : validée le 2026-11-30 · Maquette : `maquette/v3/index.html` validée le 2026-11-30 (mouvements et enchaînement ; rendu à refaire)
 
@@ -29,6 +29,7 @@ Git : 7fdd27f avant la v3. Plafond 8 Ko.
 | conception | ARCHITECTURE.md et jalons | opus | `docs/ARCHITECTURE.md` | terminé 2026-11-30, vérifié (vendor r186 sans jsm, postprocessing 6.39.6, TONE_URL relatif, smplr en réseau) | `docs/briefs/02-conception.md` | 54 k tokens, 4 min, 5 h 17→21 % |
 | j0 | J0 squelette `v3/` + `TEXTES_V3` | sonnet | `v3/`, `docs/JOURNAL.md` | terminé et vérifié 2026-11-30 | `docs/briefs/03-j0.md` | 87 k tokens, 5,5 min |
 | j1 | J1 parcours complet + clavier | sonnet | `v3/`, `docs/JOURNAL.md` | terminé et vérifié 2026-11-30 | `docs/briefs/04-j1.md` | 50 k tokens, 6 min |
+| j2 | J2 réalisme (option B + palier C) | sonnet | `v3/`, `docs/JOURNAL.md`, `docs/captures/j2/` | en cours (lancé 2026-12-04, 5 h 34 %, hebdo 6 %) | `docs/briefs/05-j2.md` | estimé ≈ 160 k |
 
 ## Pistes abandonnées et pièges
 - 2026-11-30 : un serveur tourne déjà sur 5500 (hors de cette session) ; `preview_start` bascule sur 5501 sans démarrer. Lire http://localhost:5500/ directement, sans y toucher.
@@ -41,7 +42,7 @@ Git : 7fdd27f avant la v3. Plafond 8 Ko.
 - 2026-11-30 : changement de partie par une étagère des parties (remplace l'orbite) ; étagère projets en 3D ; maquette validée ; réalisme en code soigné.
 
 ## Reprise immédiate
-1. Point d'étape J1 avec Nathan, puis brief J2 réalisme (sonnet ; captures avant/après jugées par Nathan).
+1. Agent j2 en cours (Nathan : « Continuer avec J2 », 2026-12-04) : vérifier captures `docs/captures/j2/`, ?debug=1, console ; puis point d'étape (captures jugées par Nathan).
 2. Petits défauts notés dans `docs/JOURNAL.md` (J1) à reprendre en J2 et J4.
 
 ## En attente de Nathan
