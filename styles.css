@@ -348,7 +348,7 @@ p { max-width: 60ch; }
 .secteur {
   position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: right;
   font-weight: 600; font-variation-settings: "wdth" 80; font-size: 14px; line-height: 1.25; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--c); opacity: 0; padding: 10px 8px; text-shadow: 0 0 10px #000, 0 0 3px #000;
+  color: var(--c); opacity: 0; padding: 10px 8px; text-shadow: 0 0 10px #000, 0 0 3px #000; text-decoration: none;
   transition: opacity 0.3s;
 }
 .secteur small { display: block; font-size: 11px; letter-spacing: 0.18em; opacity: 0.8; }

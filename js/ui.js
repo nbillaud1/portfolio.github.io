@@ -152,7 +152,12 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
   secteursEl.innerHTML = GENRES.map((g, i) => {
     const a = ((270 - i * 25) * Math.PI) / 180;
     return `<li><button type="button" class="secteur" data-i="${i}" style="--c:${g.palette.line};transform:translate(calc(-100% + ${(Math.cos(a) * R).toFixed(1)}px), calc(-50% + ${(Math.sin(a) * R).toFixed(1)}px))" aria-label="${esc(g.section)}, ${esc(g.label)}" tabindex="-1">${esc(g.section)}<small>${esc(g.label)}</small></button></li>`;
-  }).join('');
+  }).join('') + (() => {
+    // Secteur de plus, sur la platine seulement : lien vers la version simple, en jaune comme le disque « Simple » de l'entrée.
+    const a = ((270 - GENRES.length * 25) * Math.PI) / 180;
+    const t = TEXTES_V2.platine;
+    return `<li><a class="secteur" href="simple/" style="--c:#F2C230;transform:translate(calc(-100% + ${(Math.cos(a) * R).toFixed(1)}px), calc(-50% + ${(Math.sin(a) * R).toFixed(1)}px))" tabindex="-1">${esc(t.simple)}<small>${esc(t.simpleDetail)}</small></a></li>`;
+  })();
   const secteurs = [...secteursEl.querySelectorAll('.secteur')];
   const ouvrir = document.createElement('button');
   ouvrir.type = 'button';
@@ -183,6 +188,12 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
   on(platine, 'focusout', (e) => { if (!platine.contains(e.relatedTarget)) setOuvert(false); });
   on(document, 'pointerdown', (e) => { if (ouvert && !platine.contains(e.target)) setOuvert(false); });
   secteurs.forEach((s, i) => {
+    on(s, 'keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); secteurs[(i + 1) % secteurs.length].focus(); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); secteurs[(i + secteurs.length - 1) % secteurs.length].focus(); }
+      if (e.key === 'Escape') { setOuvert(false); ouvrir.focus(); }
+    });
+    if (i >= GENRES.length) return; // le lien « Version simple » n'a ni saut ni indice sonore
     on(s, 'click', (e) => {
       jumpTo(i);
       if (mobile) setOuvert(false);
@@ -193,11 +204,6 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
     });
     on(s, 'mouseenter', () => audio.hint(i));
     on(s, 'focus', () => audio.hint(i));
-    on(s, 'keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); secteurs[(i + 1) % GENRES.length].focus(); }
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); secteurs[(i + GENRES.length - 1) % GENRES.length].focus(); }
-      if (e.key === 'Escape') { setOuvert(false); ouvrir.focus(); }
-    });
   });
 
   function jumpTo(i) {

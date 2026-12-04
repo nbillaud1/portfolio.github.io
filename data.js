@@ -113,6 +113,11 @@ const TEXTES_V2 = {
         simpleMot: "Simple",                          // écrit sur le disque jaune
         simple: "Consultez une version simplifiée"    // lien vers simple/, plus légère
     },
+    // Dernier secteur de la platine (le disque en bas à droite) : lien vers la version simple
+    platine: {
+        simple: "Version simple",
+        simpleDetail: "Sans musique"
+    },
     // Noms des sections : titres des pages et libellés de la platine
     sections: {
         presentation: "Présentation",
