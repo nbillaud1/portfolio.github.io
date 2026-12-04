@@ -237,10 +237,15 @@ export function createFiche({ reduced, stop, start, derriere }) {
       .add(() => { tournerSur(el.querySelector('.f-pochette .v-rotor')); vol.remove(); fDisque.style.visibility = ''; }, 'pose+=1.4');
   }
 
-  function ouvrir(i, depuis) {
+  // Historique : ouvrir une fiche ajoute une entrée (même adresse), si bien que le retour du navigateur
+  // ramène aux projets ; précédent / suivant la remplacent ; avancer rouvre la fiche (sans animation).
+  const ficheEnHistorique = () => history.state && history.state.fiche != null;
+
+  function ouvrir(i, depuis, parHistorique) {
     if (tl) return;
     const traits = remplir(i);
-    if (ouvert) { poser(traits); el.querySelector('[data-fermer]').focus(); return; }
+    if (ouvert) { history.replaceState({ fiche: i }, ''); poser(traits); el.querySelector('[data-fermer]').focus(); return; }
+    if (!parHistorique) history.pushState({ fiche: i }, '');
     ouvert = true;
     retour = depuis || document.activeElement;
     stop();
@@ -258,8 +263,16 @@ export function createFiche({ reduced, stop, start, derriere }) {
     }
   }
 
+  // Bouton « Retour aux projets » et Échap : on recule dans l'historique, et popstate ferme la fiche.
   function fermer() {
     if (!ouvert || tl) return;
+    if (ficheEnHistorique()) history.back();
+    else refermer();
+  }
+
+  function refermer() {
+    if (!ouvert) return;
+    if (tl) tl.progress(1); // retour pendant l'animation d'ouverture : on la termine d'abord
     ouvert = false;
     derriere.forEach((d) => { d.inert = false; });
     const fin = () => {
@@ -283,6 +296,10 @@ export function createFiche({ reduced, stop, start, derriere }) {
     if (a) { e.preventDefault(); el.querySelector(a.hash).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); }
   });
   el.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermer(); });
+  addEventListener('popstate', () => {
+    if (ficheEnHistorique()) { if (!ouvert) ouvrir(history.state.fiche, null, true); }
+    else refermer();
+  });
 
   return { ouvrir, fermer, get ouvert() { return ouvert; } };
 }
