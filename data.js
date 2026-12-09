@@ -202,15 +202,18 @@ const PROJECTS = [
         images: []
     },
     {
-        slug: "nathanapp",
-        title: "NathanApp",
-        tagline: "Application mobile multiplateforme.",
-        kind: "À compléter",
-        year: "À compléter",
-        team: "À compléter",
-        stack: [".NET MAUI", "C#"],
-        acs: ["AC31.01", "AC21.02"], // à valider
-        links: [],
+        slug: "woos",
+        title: "wOOs",
+        tagline: "Jeu de soirée : citer une chanson dont les paroles contiennent le mot tiré.",
+        kind: "Projet personnel",
+        year: "2026",
+        team: "Solo",
+        stack: ["JavaScript", "Vite", "Three.js", "Web Audio", "Cloudflare Workers"],
+        acs: ["AC23.01", "AC21.04", "AC31.03"], // à valider
+        links: [
+            { label: "Jouer en ligne", url: "https://nbillaud1.github.io/woos/" },
+            { label: "Code sur GitHub", url: "https://github.com/nbillaud1/woos" }
+        ],
         images: []
     },
     {
