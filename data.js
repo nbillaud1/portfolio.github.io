@@ -218,6 +218,7 @@ const PROJECTS = [
             { label: "Jouer en ligne", url: "https://nbillaud1.github.io/woos/" },
             { label: "Code sur GitHub", url: "https://github.com/nbillaud1/woos" }
         ],
+        video: "assets/projets/woos/demo.mp4",
         images: []
     },
     {
