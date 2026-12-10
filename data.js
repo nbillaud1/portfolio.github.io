@@ -231,6 +231,7 @@ const PROJECTS = [
         stack: ["À compléter"],
         acs: ["AC21.03", "AC11.04"], // à valider
         links: [],
+        video: "assets/projets/tasklist-app/demo.mp4",
         images: []
     },
     {
