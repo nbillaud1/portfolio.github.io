@@ -244,6 +244,7 @@ const PROJECTS = [
         stack: ["Web"],
         acs: ["AC31.02", "AC31.03"], // à valider
         links: [],
+        video: "assets/projets/ssbutips/demo.mp4",
         images: []
     },
     {
