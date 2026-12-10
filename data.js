@@ -202,6 +202,7 @@ const PROJECTS = [
         stack: ["Java", "JavaFX", "Scene Builder"],
         acs: ["AC25.04", "AC21.04", "AC11.04"],
         links: [{ label: "Code sur GitHub", url: "https://github.com/nbillaud1/latice" }],
+        video: "assets/projets/latice/demo.mp4",
         images: []
     },
     {
