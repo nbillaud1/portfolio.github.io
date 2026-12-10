@@ -188,7 +188,7 @@ const PROJECTS = [
         team: "À compléter",
         stack: ["À compléter"],
         acs: ["AC11.01", "AC12.01"], // à valider
-        links: [],
+        links: [{ label: "Code sur GitHub", url: "https://github.com/nbillaud1/breakout" }],
         video: "assets/projets/brick-breaker/demo.mp4",
         images: []
     },
@@ -230,7 +230,7 @@ const PROJECTS = [
         team: "À compléter",
         stack: ["À compléter"],
         acs: ["AC21.03", "AC11.04"], // à valider
-        links: [],
+        links: [{ label: "Code sur GitHub", url: "https://github.com/nbillaud1/task_list_app" }],
         video: "assets/projets/tasklist-app/demo.mp4",
         images: []
     },
@@ -243,7 +243,7 @@ const PROJECTS = [
         team: "À compléter",
         stack: ["Web"],
         acs: ["AC31.02", "AC31.03"], // à valider
-        links: [],
+        links: [{ label: "Code sur GitHub", url: "https://github.com/nbillaud1/cite_les_tous" }],
         video: "assets/projets/ssbutips/demo.mp4",
         images: []
     },
