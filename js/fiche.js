@@ -172,6 +172,16 @@ export function createFiche({ reduced, stop, start, derriere }) {
       if (e.isIntersecting) liens.forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + e.target.id));
     }), { root: el, rootMargin: '-30% 0px -60% 0px' });
     el.querySelectorAll('.f-sec').forEach((s) => obs.observe(s));
+    // Barre du lecteur : elle suit la vidéo du projet (s'il n'y en a pas, elle reste fixe, posée à l'ouverture)
+    const video = el.querySelector('.f-l-visuel video'), barre = el.querySelector('.f-l-barre i');
+    if (video) {
+      const suivre = () => {
+        if (!video.isConnected) return; // fiche remplie par un autre projet : la boucle s'arrête
+        if (!el.hidden && video.duration) barre.style.width = (100 * video.currentTime / video.duration) + '%';
+        requestAnimationFrame(suivre);
+      };
+      requestAnimationFrame(suivre);
+    }
     return ondes(el.querySelector('.f-ondes'));
   }
 
@@ -181,7 +191,7 @@ export function createFiche({ reduced, stop, start, derriere }) {
     gsap.set(el.querySelector('.f-ondes'), { opacity: 0.3 });
     gsap.set(el.querySelector('.f-pochette'), { xPercent: RANGE });
     gsap.set(el.querySelector('.f-l-visuel'), { scaleY: 1 });
-    gsap.set(el.querySelector('.f-l-barre i'), { width: '18%' });
+    if (!el.querySelector('.f-l-visuel video')) gsap.set(el.querySelector('.f-l-barre i'), { width: '18%' });
     el.querySelector('.f-lect').classList.add('allume');
   }
   const RANGE = 118; // décalage du disque (en % de sa largeur) qui le cache entièrement derrière le lecteur
@@ -270,8 +280,9 @@ export function createFiche({ reduced, stop, start, derriere }) {
       .to(el.querySelector('.f-l-visuel'), { scaleY: 1, duration: 0.45, ease: 'power3.out' }, 'ecran+=0.3')
       .to(trait, { opacity: 0, duration: 0.3 }, 'ecran+=0.4')
       .add(() => { lect.classList.add('allume'); gsap.ticker.remove(tourner); }, 'ecran+=0.4')
-      .add(() => { const v = lect.querySelector('video'); if (v) v.currentTime = 0; }, 'ecran') // la vidéo repart du début quand l'écran s'allume
-      .to(el.querySelector('.f-l-barre i'), { width: '18%', duration: 1, ease: 'none' }, 'ecran+=0.4');
+      .add(() => { const v = lect.querySelector('video'); if (v) v.currentTime = 0; }, 'ecran'); // la vidéo repart du début quand l'écran s'allume
+    // Sans vidéo, la barre avance un peu puis reste fixe ; avec une vidéo, elle la suit (remplir)
+    if (!lect.querySelector('video')) tl.to(el.querySelector('.f-l-barre i'), { width: '18%', duration: 1, ease: 'none' }, 'ecran+=0.4');
   }
 
   // Historique : ouvrir une fiche ajoute une entrée (même adresse), si bien que le retour du navigateur
