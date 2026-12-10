@@ -1,6 +1,7 @@
 // Fiche d'un projet : panneau ouvert depuis la tracklist, par-dessus la page (la musique continue).
 // Ouverture : la pochette de la piste vient au centre, le vinyle en sort, accélère et trace les ondes du fond,
-// puis se pose dans l'en-tête où il tourne lentement. Un clic ou une touche pendant l'animation saute à la fin.
+// puis se pose dans l'en-tête ; le lecteur apparaît à côté, le disque y glisse lentement et l'écran s'allume sur le visuel
+// du projet. Un clic ou une touche pendant l'animation saute à la fin.
 // Contenu lu dans data.js (PROJECTS, COMPETENCES, LOREM, PROFILE) ; textes dans TEXTES_V2.projet.
 /* global PROJECTS, COMPETENCES, LOREM, TEXTES_V2, PROFILE */
 
@@ -45,6 +46,20 @@ export function pochette(i) {
   </span>`;
 }
 
+// Lecteur de l'en-tête : le disque y entre par la fente, puis l'écran montre la première image du projet
+// (sinon le titre et « Capture à venir »). Décoratif : les images sont aussi dans Preuves.
+function lecteur(p) {
+  const T = TEXTES_V2.projet;
+  const visuel = p.images.length
+    ? `<img src="simple/${esc(p.images[0].src)}" alt="">`
+    : `<div class="f-l-vide"><b>${esc(p.title)}</b><span class="f-et">${esc(T.captureAVenir)}</span></div>`;
+  return `<div class="f-lect" aria-hidden="true">
+      <span class="f-l-fente"></span>
+      <div class="f-l-ecran"><div class="f-l-visuel">${visuel}</div><span class="f-l-trait"></span><span class="f-l-vitre"></span></div>
+      <div class="f-l-bas"><span class="f-l-voyant"></span><span class="f-l-barre"><i></i></span></div>
+    </div>`;
+}
+
 function html(i) {
   const T = TEXTES_V2.projet;
   const p = PROJECTS[i];
@@ -70,7 +85,7 @@ function html(i) {
           <h2 id="fiche-titre" class="f-titre">${esc(p.title)}</h2>
           <p class="f-accroche">${esc(p.tagline)}</p>
         </div>
-        <div class="f-pochette">${pochette(i)}</div>
+        <div class="f-platine"><div class="f-pochette">${pochette(i)}</div>${lecteur(p)}</div>
       </section>
 
       <dl class="f-grille f-credits">
@@ -159,17 +174,22 @@ export function createFiche({ reduced, stop, start, derriere }) {
     return ondes(el.querySelector('.f-ondes'));
   }
 
-  // Fiche déjà en place (sans animation, au mouvement réduit ou de projet en projet)
+  // Fiche déjà en place (sans animation, au mouvement réduit ou de projet en projet) : disque rangé, écran allumé
   function poser(traits) {
     gsap.set(traits, { strokeDashoffset: 0 });
     gsap.set(el.querySelector('.f-ondes'), { opacity: 0.3 });
-    tournerSur(el.querySelector('.f-pochette .v-rotor'), LENT);
+    gsap.set(el.querySelector('.f-pochette'), { xPercent: RANGE });
+    gsap.set(el.querySelector('.f-l-visuel'), { scaleY: 1 });
+    gsap.set(el.querySelector('.f-l-barre i'), { width: '18%' });
+    el.querySelector('.f-lect').classList.add('allume');
   }
+  const RANGE = 118; // décalage du disque (en % de sa largeur) qui le cache entièrement derrière le lecteur
 
   function animer(petite, traits) {
     const contenu = el.querySelectorAll('.f-barre, .f-tete-txt, .f-credits, .f-corps, .f-nav');
     const voile = el.querySelector('.f-voile'), svg = el.querySelector('.f-ondes');
     const fDisque = el.querySelector('.f-pochette .v-disque');
+    const lect = el.querySelector('.f-lect'), fente = el.querySelector('.f-l-fente'), trait = el.querySelector('.f-l-trait');
     const i = +petite.closest('[data-fiche]').dataset.fiche;
 
     // Tout est mesuré au départ : un saut à la fin donne le même résultat que l'animation entière.
@@ -189,6 +209,7 @@ export function createFiche({ reduced, stop, start, derriere }) {
     gsap.set(contenu, { opacity: 0, y: 12 });
     gsap.set(voile, { opacity: 0 });
     gsap.set(svg, { opacity: 1 });
+    gsap.set(lect, { opacity: 0, x: 40 });
     rot.angle = 0;
     tournerSur(rotor, 0);
     el.inert = true; // les clics et touches servent à sauter l'animation
@@ -234,7 +255,21 @@ export function createFiche({ reduced, stop, start, derriere }) {
       .to(disque, { scale: cible.width / D, duration: 1.4, ease: 'power2.inOut' }, 'pose')
       .to(svg, { opacity: 0.3, duration: 1.4, ease: 'sine.inOut' }, 'pose')
       .to(contenu, { opacity: 1, y: 0, duration: 0.9, stagger: 0.15, ease: 'sine.out' }, 'pose+=0.6')
-      .add(() => { tournerSur(el.querySelector('.f-pochette .v-rotor')); vol.remove(); fDisque.style.visibility = ''; }, 'pose+=1.4');
+      .add(() => { tournerSur(el.querySelector('.f-pochette .v-rotor')); vol.remove(); fDisque.style.visibility = ''; }, 'pose+=1.4')
+      // 5. Le disque posé, le lecteur arrive à côté ; la fente s'éclaire, le disque ralentit et glisse lentement dedans.
+      .to(lect, { opacity: 1, x: 0, duration: 0.9, ease: 'power2.out' }, 'pose+=1.2')
+      .addLabel('range', 'pose+=2.2')
+      .to(fente, { '--lueur': 1, duration: 0.6, ease: 'sine.inOut' }, 'range')
+      .to(rot, { v: 0, duration: 1.9, ease: 'sine.inOut' }, 'range+=0.2')
+      .to(el.querySelector('.f-pochette'), { xPercent: RANGE, duration: 1.9, ease: 'sine.inOut' }, 'range+=0.2')
+      // 6. La fente s'éteint, l'écran s'allume comme un vieux moniteur : un trait, puis l'image s'ouvre.
+      .addLabel('ecran', 'range+=2.1')
+      .to(fente, { '--lueur': 0, duration: 0.5, ease: 'sine.inOut' }, 'ecran')
+      .to(trait, { scaleX: 1, duration: 0.3, ease: 'power2.out' }, 'ecran')
+      .to(el.querySelector('.f-l-visuel'), { scaleY: 1, duration: 0.45, ease: 'power3.out' }, 'ecran+=0.3')
+      .to(trait, { opacity: 0, duration: 0.3 }, 'ecran+=0.4')
+      .add(() => { lect.classList.add('allume'); gsap.ticker.remove(tourner); }, 'ecran+=0.4')
+      .to(el.querySelector('.f-l-barre i'), { width: '18%', duration: 1, ease: 'none' }, 'ecran+=0.4');
   }
 
   // Historique : ouvrir une fiche ajoute une entrée (même adresse), si bien que le retour du navigateur

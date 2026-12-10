@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pochette, vinyle et lecteur</title>
+<!-- Maquette jetable : ouverture de la fiche projet depuis la tracklist, puis le lecteur.
+     Pochette au centre → le vinyle sort → la pochette s'efface → le vinyle tourne vite et trace les ondes du fond
+     → il se pose dans l'en-tête → le lecteur apparaît à côté → le disque ralentit et glisse lentement dans la fente du lecteur à côté
+     → l'écran du lecteur s'allume sur le visuel du projet. Clic ou touche pendant l'animation : saut à la fin. -->
+<link rel="stylesheet" href="../vendor/fonts/fraunces/full.css">
+<link rel="stylesheet" href="../vendor/fonts/fraunces/full-italic.css">
+<link rel="stylesheet" href="../vendor/fonts/bricolage-grotesque/standard.css">
+<style>
+:root {
+  --fond: #020602; --ligne: #B4FF1F; --accent: #F3FFD1; --papier: #EDE8DF; --manchon: #0a1205;
+  --trait: color-mix(in oklab, var(--ligne) 24%, transparent);
+  --serif: 'Fraunces Variable', Georgia, serif;
+  --sans: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --onde: cubic-bezier(0.16, 0.84, 0.3, 1);
+  --marge: 64px; --gout: 24px; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--fond); }
+body { margin: 0; min-height: 100svh; background: var(--fond); color: var(--papier); font: 18px/1.5 var(--sans); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ligne); outline-offset: 4px; }
+.page { max-width: 1440px; margin: 0 auto; padding: 12vh var(--marge); }
+h1 { margin: 0; font: 820 clamp(56px, 8vw, 120px)/0.9 var(--serif); letter-spacing: -0.04em; color: var(--accent); }
+.note { margin-top: 10vh; max-width: 60ch; color: rgb(237 232 223 / 0.6); font-size: 15px; }
+
+/* Tracklist : la pochette remplace le numéro */
+.tracklist { list-style: none; margin: 64px 0 0; padding: 0; border-top: 1px solid var(--trait); transition: opacity 0.5s; }
+.piste button {
+  width: 100%; display: grid; grid-template-columns: 72px 1fr auto; gap: var(--gout); align-items: center;
+  padding: 16px 0; text-align: left; border-bottom: 1px solid var(--trait);
+}
+.piste-titre { font: 700 40px/1 var(--sans); transition: color 0.25s; }
+.piste-types { font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.18em; }
+.piste button:hover .piste-titre, .piste button:focus-visible .piste-titre { color: var(--accent); }
+.piste .pochette { width: 56px; }
+.piste .disque, .piste .rotor, .piste .manchon { transition: transform 0.8s var(--onde); }
+.piste button:hover .disque, .piste button:focus-visible .disque { transform: translateX(26%); }
+.piste button:hover .rotor, .piste button:focus-visible .rotor { transform: rotate(40deg); }
+.piste button:hover .manchon, .piste button:focus-visible .manchon { transform: translateY(-2px) rotate(-2deg); }
+.anime .tracklist { opacity: 0.2; }
+
+/* ---------- Pochette : même dessin dans la liste, pendant le vol et dans la fiche (les tailles suivent la largeur) ---------- */
+.pochette { display: block; position: relative; aspect-ratio: 1; container-type: inline-size; transform-style: preserve-3d; }
+
+/* Vinyle : sillons fins, plages entre les morceaux, zone lisse, rebord, étiquette imprimée */
+.disque { position: absolute; inset: 3%; border-radius: 50%; }
+.rotor {
+  position: absolute; inset: 0; border-radius: 50%; background-color: #0e0e10;
+  background-image:
+    radial-gradient(circle closest-side, transparent 0 96.4%, #34343a 97.4%, #0b0b0c 99%, transparent 100%),
+    radial-gradient(circle closest-side, transparent 0 50%, rgb(255 255 255 / 0.07) 50.6% 51.4%, transparent 52% 64.5%,
+      rgb(255 255 255 / 0.07) 65.1% 65.9%, transparent 66.5% 80%, rgb(255 255 255 / 0.06) 80.6% 81.4%, transparent 82%),
+    radial-gradient(circle closest-side, #0b0b0d 0 39%, #151518 39.5%, transparent 40%),
+    repeating-radial-gradient(circle closest-side, #0d0d0f 0 0.42%, #1b1b1f 0.42% 0.84%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
+}
+.etiquette { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.et-fond { fill: var(--ligne); }
+.et-grain { fill: url(#grain-etiquette); }
+.et-filet { fill: none; stroke: rgb(2 6 2 / 0.45); stroke-width: 0.22; }
+.et-tour { font: 600 2.3px var(--sans); fill: var(--manchon); letter-spacing: 0.3px; }
+.et-num { font: 820 11px var(--serif); fill: var(--manchon); letter-spacing: -0.4px; }
+.et-face { font: 700 2.4px var(--sans); fill: var(--manchon); letter-spacing: 0.5px; }
+.et-onde { fill: none; stroke: var(--manchon); stroke-width: 0.45; stroke-linecap: round; }
+.et-trou { fill: var(--fond); stroke: rgb(0 0 0 / 0.5); stroke-width: 0.3; }
+/* Reflets : ils restent fixes pendant que le disque tourne, comme la lumière sur un vrai vinyle */
+.reflet {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background:
+    conic-gradient(from 25deg, transparent 0 8deg, rgb(255 255 255 / 0.16) 24deg, transparent 44deg 168deg,
+      rgb(180 255 31 / 0.08) 186deg, rgb(255 255 255 / 0.10) 202deg, transparent 224deg),
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.06), transparent 45%);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 38.5%, #000 39.5% 97%, transparent 99%);
+  mask: radial-gradient(circle closest-side, transparent 38.5%, #000 39.5% 97%, transparent 99%);
+}
+
+/* Manchon : carton imprimé, grain, usure en anneau laissée par le disque, ouverture ombrée à droite, pelliculage brillant */
+.manchon {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 0.8cqw;
+  background-color: var(--manchon);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .91 0 0 0 0 .87 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 90% at 20% 10%, #13210a, transparent 60%);
+  box-shadow: inset 0 0 0 1px var(--trait), inset -2.4cqw 0 2.4cqw -1.6cqw rgb(0 0 0 / 0.75), inset 0 0 6cqw rgb(0 0 0 / 0.45);
+}
+.art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.art path { fill: none; stroke: var(--ligne); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.art circle { fill: none; stroke: var(--ligne); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.5; }
+.usure {
+  position: absolute; inset: 3%; border-radius: 50%; mix-blend-mode: screen; pointer-events: none;
+  background: radial-gradient(circle closest-side, transparent 0 34%, rgb(237 232 223 / 0.05) 36% 38%, transparent 40% 86%,
+    rgb(237 232 223 / 0.08) 90% 94%, transparent 97%);
+}
+.m-num { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-54%); text-align: center;
+  font: 820 38cqw/1 var(--serif); letter-spacing: -0.05em; color: var(--accent); text-shadow: 0 0.6cqw 2cqw rgb(0 0 0 / 0.5); }
+.m-haut { position: absolute; left: 7%; right: 7%; top: 6%; display: flex; justify-content: space-between;
+  font: 600 3.2cqw/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ligne); }
+.m-titre { position: absolute; left: 7%; bottom: 6%; font: italic 400 8cqw/1 var(--serif); color: var(--accent); }
+.m-face { position: absolute; right: 7%; bottom: 6.6%; font: 600 3.2cqw/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ligne); }
+.lustre { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.10) 46%, rgb(255 255 255 / 0.03) 50%, transparent 58%) 100% 0 / 260% 100% no-repeat; }
+/* En petit, seul le numéro reste lisible */
+@container (max-width: 140px) { .m-haut, .m-titre, .m-face { display: none; } .manchon { border-radius: 2px; } }
+
+/* ---------- Pendant l'animation ---------- */
+.voile { position: fixed; inset: 0; z-index: 20; background: var(--fond); opacity: 0; pointer-events: none; }
+.ondes { position: fixed; inset: 0; z-index: 21; width: 100%; height: 100%; pointer-events: none; }
+.ondes path { fill: none; stroke: var(--ligne); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; }
+.vol { position: fixed; left: 50%; top: 50%; z-index: 23; width: min(56vmin, 440px); pointer-events: none; perspective: 1400px; }
+.vol .manchon { box-shadow: inset 0 0 0 1px var(--trait), inset -2.4cqw 0 2.4cqw -1.6cqw rgb(0 0 0 / 0.75), inset 0 0 6cqw rgb(0 0 0 / 0.45); }
+.vol .pochette { filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.7)); }
+
+/* ---------- Fiche (en-tête seulement, pour la maquette) ---------- */
+.fiche { position: fixed; inset: 0; z-index: 22; overflow-y: auto; background: transparent; }
+.fiche[hidden] { display: none; }
+.f-barre { display: flex; justify-content: space-between; align-items: center; padding: 20px var(--marge); }
+.f-et { margin: 0; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em; color: var(--ligne); }
+.f-page { padding: 4vh var(--marge); max-width: 1440px; margin: 0 auto; }
+.f-tete { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gout); align-items: center; min-height: 72svh; }
+.f-tete-txt { grid-column: 1 / 8; }
+.f-titre { margin: 18px 0 0; font: 820 clamp(64px, 9vw, 152px)/0.9 var(--serif); letter-spacing: -0.04em; color: var(--accent); }
+.f-accroche { margin: 28px 0 0; max-width: 34ch; font: italic 350 clamp(22px, 2vw, 30px)/1.25 var(--serif); }
+.f-retour { font-weight: 600; font-size: 15px; }
+.f-retour:hover { color: var(--accent); }
+.f-platine { grid-column: 7 / 13; display: flex; align-items: center; position: relative; }
+.f-pochette { flex: 0 0 38%; position: relative; z-index: 1; margin-right: -4%; }
+.f-pochette .pochette { width: 100%; }
+
+/* Lecteur : boîtier opaque posé devant le disque ; le disque glisse derrière lui, comme s'il entrait par la fente */
+.lecteur {
+  flex: 1; position: relative; z-index: 2; aspect-ratio: 1.15; display: flex; flex-direction: column; gap: 4%;
+  padding: 6% 6% 5% 9%; border-radius: 14px; background: linear-gradient(160deg, #0f1a09, #070d04 70%);
+  box-shadow: inset 0 0 0 1px var(--trait), inset 0 1px 0 rgb(255 255 255 / 0.06), 0 30px 60px rgb(0 0 0 / 0.6);
+}
+.fente {
+  position: absolute; left: 3.2%; top: 14%; height: 72%; width: 4px; border-radius: 2px;
+  background: #000; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+.fente::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--ligne);
+  box-shadow: 0 0 12px var(--ligne); opacity: var(--lueur, 0); }
+.ecran { position: relative; flex: 1; border-radius: 8px; overflow: hidden; background: #010301;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.8), inset 0 0 24px rgb(0 0 0 / 0.9); }
+.allumage { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--accent);
+  box-shadow: 0 0 10px var(--ligne); transform: scaleX(0); }
+.visuel { position: absolute; inset: 0; transform: scaleY(0); }
+.vitre { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(125deg, rgb(255 255 255 / 0.07), transparent 40%),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 3px); }
+/* Visuel provisoire : fausse capture du projet, remplacée plus tard par une vraie image ou vidéo */
+.capture { position: absolute; inset: 0; display: flex; flex-direction: column; background: #0c1608; }
+.c-barre { display: flex; gap: 5px; padding: 7px 9px; background: #14230c; }
+.c-barre i { width: 7px; height: 7px; border-radius: 50%; background: var(--trait); }
+.c-corps { flex: 1; padding: 7% 8%; display: flex; flex-direction: column; gap: 8%; }
+.c-titre { font: 820 clamp(20px, 3vw, 44px)/0.9 var(--serif); letter-spacing: -0.03em; color: var(--accent); }
+.c-ligne { height: 7%; border-radius: 3px; background: color-mix(in oklab, var(--ligne) 22%, transparent); }
+.c-ligne:nth-child(3) { width: 70%; } .c-ligne:nth-child(4) { width: 45%; }
+.c-note { position: absolute; right: 6%; bottom: 7%; font: 600 11px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ligne); }
+.l-bas { display: flex; align-items: center; gap: 10px; font: 600 11px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: rgb(237 232 223 / 0.45); }
+.voyant { width: 8px; height: 8px; border-radius: 50%; background: #1b2a12; }
+.allume .voyant { background: var(--ligne); box-shadow: 0 0 8px var(--ligne); }
+.allume .l-etat { color: var(--ligne); }
+.l-barre { flex: 1; height: 2px; background: var(--trait); }
+.l-barre i { display: block; height: 100%; width: 0; background: var(--ligne); }
+/* Le disque reste seul, sans pochette, et tourne lentement (la musique continue) : la rotation vient du script. */
+.f-pochette .manchon { display: none; }
+.f-pochette .disque { inset: 0; filter: drop-shadow(0 30px 50px rgb(0 0 0 / 0.6)); }
+
+@media (max-width: 1023px) {
+  .f-tete-txt, .f-platine { grid-column: 1 / -1; }
+  .f-platine { width: min(100%, 560px); margin: 48px 0 0; }
+}
+@media (max-width: 767px) {
+  :root { --marge: 16px; --gout: 16px; }
+  .piste button { grid-template-columns: 48px 1fr; }
+  .piste .pochette { width: 48px; }
+  .piste-titre { font-size: 28px; }
+  .piste-types { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .piste .disque, .piste .rotor, .piste .manchon, .tracklist { transition: none; }
+}
+</style>
+</head>
+<body>
+<!-- Grain de l'étiquette, partagé par toutes les pochettes -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <radialGradient id="grain-etiquette" cx="40%" cy="35%" r="70%">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.6" stop-color="#fff" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity="0.18"/>
+  </radialGradient>
+</svg>
+
+<main class="page">
+  <h1>Projets</h1>
+  <ol class="tracklist" id="liste"></ol>
+  <p class="note">Maquette : clique sur une piste. Un clic ou une touche pendant l'animation la fait sauter à la fin. Échap ou « Retour aux projets » pour fermer.</p>
+</main>
+
+<div class="voile" id="voile"></div>
+<svg class="ondes" id="ondes" aria-hidden="true"></svg>
+<div class="fiche" id="fiche" hidden role="dialog" aria-modal="true" aria-labelledby="f-titre">
+  <header class="f-barre">
+    <button type="button" class="f-retour" id="fermer">Retour aux projets</button>
+    <p class="f-et" id="f-num"></p>
+  </header>
+  <div class="f-page">
+    <section class="f-tete">
+      <div class="f-tete-txt">
+        <p class="f-et" id="f-type"></p>
+        <h2 class="f-titre" id="f-titre"></h2>
+        <p class="f-accroche" id="f-accroche"></p>
+      </div>
+      <div class="f-platine" id="f-platine"></div>
+    </section>
+  </div>
+</div>
+
+<script src="../vendor/gsap/gsap.min.js"></script>
+<script>
+const PROJETS = [
+  { titre: 'Brick Breaker', accroche: 'Lorem ipsum dolor sit amet, casse-briques.', type: 'Jeu', annee: '2024' },
+  { titre: 'Latice', accroche: 'Jeu de plateau entre Scrabble et Dominos.', type: 'Projet universitaire', annee: '2024' },
+  { titre: 'wOOs', accroche: 'Jeu de soirée : citer une chanson dont les paroles contiennent le mot tiré.', type: 'Projet personnel', annee: '2026' },
+  { titre: 'TaskListApp', accroche: 'Lorem ipsum dolor sit amet, gestion de tâches.', type: 'Web', annee: '2025' },
+];
+const num = (k) => String(k + 1).padStart(2, '0');
+
+// Visuel du manchon : ondes superposées et un cercle, comme une affiche de label house
+const art = Array.from({ length: 14 }, (_, k) => {
+  const y = 30 + k * 4.6, a = 6 + (k % 4) * 3;
+  return `<path d="M-5 ${y} C20 ${y - a} 30 ${y + a} 50 ${y} S80 ${y - a} 105 ${y}" opacity="${(0.18 + k * 0.05).toFixed(2)}"/>`;
+}).join('') + '<circle cx="50" cy="50" r="30"/>';
+
+let uid = 0;
+function pochette(k) {
+  const p = PROJETS[k], id = 'c' + uid++;
+  const tour = `${p.titre}   Face A   33 tours   Nathan Billaud   ${p.annee}   `.toUpperCase();
+  return `<span class="pochette" aria-hidden="true">
+    <span class="disque"><span class="rotor"><svg class="etiquette" viewBox="-50 -50 100 100">
+      <defs><path id="${id}" d="M0 -14.2a14.2 14.2 0 1 1 0 28.4a14.2 14.2 0 1 1 0 -28.4"/></defs>
+      <circle r="18.4" class="et-fond"/><circle r="18.4" class="et-grain"/>
+      <circle r="17.2" class="et-filet"/><circle r="12.2" class="et-filet"/>
+      <text class="et-tour"><textPath href="#${id}" textLength="88" lengthAdjust="spacing">${tour}</textPath></text>
+      <text class="et-num" y="1.2" text-anchor="middle">${num(k)}</text>
+      <path class="et-onde" d="M-6 6.2q1.5 -2 3 0t3 0t3 0t3 0"/>
+      <text class="et-face" y="10.4" text-anchor="middle">FACE A</text>
+      <circle r="1.4" class="et-trou"/>
+    </svg></span><span class="reflet"></span></span>
+    <span class="manchon">
+      <svg class="art" viewBox="0 0 100 100" preserveAspectRatio="none">${art}</svg>
+      <span class="usure"></span>
+      <span class="m-haut"><span>Nathan Billaud</span><span>${p.annee}</span></span>
+      <b class="m-num">${num(k)}</b>
+      <span class="m-titre">${p.titre}</span><span class="m-face">33 tours</span>
+      <span class="lustre"></span>
+    </span>
+  </span>`;
+}
+
+const liste = document.getElementById('liste');
+liste.innerHTML = PROJETS.map((p, k) => `<li class="piste"><button type="button" data-i="${k}">${pochette(k)}`
+  + `<span class="piste-titre">${p.titre}</span><span class="piste-types">${p.type}</span></button></li>`).join('');
+
+const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (id) => document.getElementById(id);
+const fiche = $('fiche'), voile = $('voile'), ondes = $('ondes');
+let source = null, tl = null;
+
+// Ondes du fond : chaque ligne part du centre (sous le disque) vers les deux bords ; les plus proches du centre d'abord.
+function preparerOndes() {
+  const w = innerWidth, h = innerHeight, cx = w / 2, n = Math.max(12, Math.round(h / 30));
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const y = (i + 0.5) * h / n, a = 5 + (i * 7 % 5) * 3, l = 260 + (i * 53 % 4) * 50, ph = i * 0.9;
+    const loin = Math.abs(y - h / 2) / (h / 2);
+    for (const sens of [1, -1]) {
+      let pts = `M${cx} ${y}`;
+      for (let x = cx + 12 * sens; sens > 0 ? x <= w + 24 : x >= -24; x += 12 * sens) {
+        const env = Math.min(1, Math.abs(x - cx) / 180);
+        pts += `L${x.toFixed(1)} ${(y + a * env * Math.sin((x / l) * 2 * Math.PI + ph)).toFixed(1)}`;
+      }
+      d += `<path pathLength="1" data-loin="${loin.toFixed(3)}" opacity="${(0.25 + 0.6 * (1 - loin)).toFixed(2)}" d="${pts}"/>`;
+    }
+  }
+  ondes.innerHTML = d;
+  gsap.set(ondes, { opacity: 1 });
+  return [...ondes.children];
+}
+
+function remplir(k) {
+  const p = PROJETS[k];
+  $('f-num').textContent = `${num(k)} / ${num(PROJETS.length - 1)}`;
+  $('f-type').textContent = p.type;
+  $('f-titre').textContent = p.titre;
+  $('f-accroche').textContent = p.accroche;
+  $('f-platine').innerHTML = `<div class="f-pochette" id="f-pochette">${pochette(k)}</div>
+    <div class="lecteur" id="lecteur" aria-hidden="true">
+      <span class="fente"></span>
+      <div class="ecran">
+        <div class="visuel"><div class="capture"><div class="c-barre"><i></i><i></i><i></i></div>
+          <div class="c-corps"><b class="c-titre">${p.titre}</b><span class="c-ligne"></span><span class="c-ligne"></span></div>
+          <span class="c-note">Visuel à venir</span></div></div>
+        <span class="allumage"></span><span class="vitre"></span>
+      </div>
+      <div class="l-bas"><span class="voyant"></span><span class="l-etat">Lecture</span><span class="l-barre"><i></i></span></div>
+    </div>`;
+}
+
+// Fin de l'animation : disque rangé dans le lecteur, écran allumé (aussi l'état direct en mouvement réduit)
+function etatFinal() {
+  gsap.set('#f-pochette', { xPercent: 118 });
+  gsap.set('.visuel', { scaleY: 1 });
+  gsap.set('.l-barre i', { width: '18%' });
+  $('lecteur').classList.add('allume');
+}
+
+function ouvrir(btn) {
+  if (tl) return;
+  source = btn;
+  const k = +btn.dataset.i;
+  remplir(k);
+  document.documentElement.classList.add('anime');
+  fiche.hidden = false;
+  const contenu = [fiche.querySelector('.f-barre'), fiche.querySelector('.f-tete-txt')];
+  const fDisque = fiche.querySelector('.f-pochette .disque');
+  const traits = preparerOndes();
+
+  if (reduit) {
+    gsap.set(voile, { opacity: 1 });
+    gsap.set(traits, { strokeDashoffset: 0 });
+    gsap.set(ondes, { opacity: 0.3 });
+    etatFinal();
+    $('fermer').focus();
+    return;
+  }
+
+  // Tout est mesuré au départ : un saut à la fin donne le même résultat que l'animation entière.
+  const petite = btn.querySelector('.pochette');
+  const r = petite.getBoundingClientRect();
+  const vol = document.createElement('div');
+  vol.className = 'vol';
+  vol.innerHTML = pochette(k);
+  document.body.appendChild(vol);
+  const poch = vol.firstElementChild, disque = vol.querySelector('.disque'), rotor = vol.querySelector('.rotor');
+  const manchon = vol.querySelector('.manchon'), etiquette = vol.querySelector('.etiquette');
+  const S = vol.offsetWidth, D = disque.offsetWidth, sortie = 0.58 * D;
+  const cible = fDisque.getBoundingClientRect();
+  const dx = cible.left + cible.width / 2 - innerWidth / 2, dy = cible.top + cible.height / 2 - innerHeight / 2;
+
+  petite.style.visibility = 'hidden';
+  fDisque.style.visibility = 'hidden';
+  gsap.set(contenu, { opacity: 0, y: 12 });
+  gsap.set($('lecteur'), { opacity: 0, x: 40 });
+  lancerRotation(rotor);
+
+  const sauter = (e) => { if (e.type === 'click' || e.key !== 'Tab') tl.progress(1); };
+  addEventListener('pointerdown', sauter, true);
+  addEventListener('keydown', sauter, true);
+
+  tl = gsap.timeline({ onComplete: () => {
+    removeEventListener('pointerdown', sauter, true);
+    removeEventListener('keydown', sauter, true);
+    tl = null;
+    $('fermer').focus({ preventScroll: true });
+  } })
+    // Courbes en sinus et étapes qui se chevauchent : aucun départ ni arrêt sec.
+    // 1. La pochette quitte sa ligne, se redresse et vient au centre ; le reflet du pelliculage la traverse.
+    .fromTo(vol, { xPercent: -50, yPercent: -50, x: r.left + r.width / 2 - innerWidth / 2, y: r.top + r.height / 2 - innerHeight / 2, scale: r.width / S },
+      { x: 0, y: 0, scale: 1, duration: 1.2, ease: 'power2.inOut' })
+    .fromTo(poch, { rotationY: -24, rotationX: 8 }, { rotationY: 0, rotationX: 0, duration: 1.4, ease: 'sine.inOut' }, 0)
+    .to(vol.querySelector('.lustre'), { backgroundPosition: '0% 0', duration: 1.6, ease: 'sine.inOut' }, 0.2)
+    .to(voile, { opacity: 0.8, duration: 1.2, ease: 'sine.inOut' }, 0)
+    // 2. Le vinyle glisse hors de la pochette et se met à tourner ; l'ensemble reste centré.
+    .addLabel('sortie', 1.0)
+    .to(disque, { x: sortie, duration: 1.1, ease: 'sine.inOut' }, 'sortie')
+    .to(vitesse, { v: 160, duration: 1.1, ease: 'sine.inOut' }, 'sortie')
+    .to(vol, { x: -sortie / 2, duration: 1.1, ease: 'sine.inOut' }, 'sortie')
+    // 3. La pochette s'efface, le vinyle revient au centre et accélère ; en tournant vite, il trace les ondes du fond.
+    .addLabel('tour', 'sortie+=0.85')
+    .to(manchon, { xPercent: -30, scale: 0.96, opacity: 0, duration: 0.9, ease: 'sine.inOut' }, 'tour')
+    .to(vol, { x: -sortie, duration: 1.0, ease: 'sine.inOut' }, 'tour')
+    .to(voile, { opacity: 1, duration: 0.9, ease: 'sine.inOut' }, 'tour')
+    .to(vitesse, { v: 1400, duration: 1.6, ease: 'sine.inOut' }, 'tour')
+    .to(etiquette, { filter: 'blur(1px)', duration: 1, ease: 'sine.inOut' }, 'tour+=0.6')
+    .fromTo(traits, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.7, ease: 'sine.out',
+      stagger: (i, el) => +el.dataset.loin * 0.6 }, 'tour+=0.6')
+    // 4. Il ralentit sans à-coup et se pose dans l'en-tête, où il continue de tourner lentement ; la fiche apparaît autour.
+    .addLabel('pose', 'tour+=1.7')
+    .to(vitesse, { v: LENT, duration: 1.6, ease: 'sine.inOut' }, 'pose')
+    .to(etiquette, { filter: 'blur(0px)', duration: 1, ease: 'sine.inOut' }, 'pose')
+    .to(vol, { x: -sortie + dx, y: dy, duration: 1.4, ease: 'power2.inOut' }, 'pose')
+    .to(disque, { scale: cible.width / D, duration: 1.4, ease: 'power2.inOut' }, 'pose')
+    .to(ondes, { opacity: 0.3, duration: 1.4, ease: 'sine.inOut' }, 'pose')
+    .to(contenu, { opacity: 1, y: 0, duration: 0.9, stagger: 0.15, ease: 'sine.out' }, 'pose+=0.6')
+    .add(() => { lancerRotation(fiche.querySelector('.f-pochette .rotor')); vol.remove(); fDisque.style.visibility = ''; }, 'pose+=1.4')
+    // 5. Le disque posé, le lecteur arrive à côté ; puis la fente s'éclaire et le disque glisse lentement dedans.
+    .to($('lecteur'), { opacity: 1, x: 0, duration: 1.1, ease: 'power2.out' }, 'pose+=1.6')
+    .addLabel('range', 'pose+=3.0')
+    .to(fiche.querySelector('.fente'), { '--lueur': 1, duration: 0.6, ease: 'sine.inOut' }, 'range')
+    .to(vitesse, { v: 0, duration: 2.8, ease: 'sine.inOut' }, 'range+=0.2')
+    .to('#f-pochette', { xPercent: 118, duration: 2.8, ease: 'sine.inOut' }, 'range+=0.2')
+    // 6. La fente s'éteint et l'écran s'allume comme un vieux moniteur : un trait, puis l'image s'ouvre.
+    .addLabel('ecran', 'range+=3.0')
+    .to(fiche.querySelector('.fente'), { '--lueur': 0, duration: 0.5, ease: 'sine.inOut' }, 'ecran')
+    .to(fiche.querySelector('.allumage'), { scaleX: 1, duration: 0.3, ease: 'power2.out' }, 'ecran')
+    .to(fiche.querySelector('.visuel'), { scaleY: 1, duration: 0.45, ease: 'power3.out' }, 'ecran+=0.3')
+    .to(fiche.querySelector('.allumage'), { opacity: 0, duration: 0.3 }, 'ecran+=0.4')
+    .add(() => $('lecteur').classList.add('allume'), 'ecran+=0.4')
+    .to(fiche.querySelector('.l-barre i'), { width: '18%', duration: 1, ease: 'none' }, 'ecran+=0.4');
+}
+
+// Rotation pilotée par une vitesse (degrés par seconde) : on la fait monter et descendre en douceur,
+// et le disque de la fiche reprend l'angle du disque volant, sans saut.
+const LENT = 360 / 7;
+const vitesse = { v: 0, angle: 0 };
+let rotorActif = null;
+function tourner() {
+  vitesse.angle += vitesse.v * gsap.ticker.deltaRatio(60) / 60;
+  gsap.set(rotorActif, { rotation: vitesse.angle % 360 });
+}
+function lancerRotation(rotor) {
+  rotorActif = rotor;
+  if (reduit) return;
+  if (vitesse.v === 0) gsap.ticker.add(tourner);
+  gsap.set(rotor, { rotation: vitesse.angle % 360 });
+}
+function arreterRotation() {
+  gsap.ticker.remove(tourner);
+  vitesse.v = 0; vitesse.angle = 0;
+}
+
+function fermer() {
+  if (fiche.hidden || tl) return;
+  gsap.to([fiche, voile, ondes], { opacity: 0, duration: reduit ? 0 : 0.6, ease: 'sine.inOut', onComplete: () => {
+    arreterRotation();
+    fiche.hidden = true;
+    gsap.set(fiche, { opacity: 1 });
+    ondes.innerHTML = '';
+    document.documentElement.classList.remove('anime');
+    source.querySelector('.pochette').style.visibility = '';
+    source.focus({ preventScroll: true });
+  } });
+}
+
+liste.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) ouvrir(b); });
+$('fermer').addEventListener('click', fermer);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') fermer(); });
+</script>
+</body>
+</html>
