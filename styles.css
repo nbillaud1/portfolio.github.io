@@ -523,7 +523,7 @@ p { max-width: 60ch; }
 .f-l-fente::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--ligne); box-shadow: 0 0 12px var(--ligne); opacity: var(--lueur, 0); }
 .f-l-ecran { position: relative; flex: 1; border-radius: 8px; overflow: hidden; background: #010301; box-shadow: inset 0 0 24px rgb(0 0 0 / 0.9); }
 .f-l-visuel { position: absolute; inset: 0; transform: scaleY(0); }
-.f-l-visuel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.f-l-visuel img, .f-l-visuel video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .f-l-vide { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 8%; background: #0c1608; }
 .f-l-vide b { font-family: var(--serif); font-variation-settings: "opsz" 96; font-weight: 820; font-size: clamp(28px, 3.4vw, 56px); line-height: 0.9; letter-spacing: -0.04em; color: var(--accent); }
 .f-l-trait { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--accent); box-shadow: 0 0 10px var(--ligne); transform: scaleX(0); }

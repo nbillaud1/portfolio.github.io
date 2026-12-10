@@ -46,11 +46,15 @@ export function pochette(i) {
   </span>`;
 }
 
-// Lecteur de l'en-tête : le disque y entre par la fente, puis l'écran montre la première image du projet
+// Lecteur de l'en-tête : le disque y entre par la fente, puis l'écran montre la vidéo ou la première image du projet
 // (sinon le titre et « Capture à venir »). Décoratif (aria-hidden) : l'image n'apporte pas d'information au texte.
+// S'il y a une vidéo (boucle muette), elle passe avant l'image ; au mouvement réduit elle reste sur sa première image.
 function lecteur(p) {
   const T = TEXTES_V2.projet;
-  const visuel = p.images.length
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const visuel = p.video
+    ? `<video src="simple/${esc(p.video)}" muted loop playsinline preload="auto"${calme ? '' : ' autoplay'}></video>`
+    : p.images.length
     ? `<img src="simple/${esc(p.images[0].src)}" alt="">`
     : `<div class="f-l-vide"><b>${esc(p.title)}</b><span class="f-et">${esc(T.captureAVenir)}</span></div>`;
   return `<div class="f-lect" aria-hidden="true">
@@ -266,6 +270,7 @@ export function createFiche({ reduced, stop, start, derriere }) {
       .to(el.querySelector('.f-l-visuel'), { scaleY: 1, duration: 0.45, ease: 'power3.out' }, 'ecran+=0.3')
       .to(trait, { opacity: 0, duration: 0.3 }, 'ecran+=0.4')
       .add(() => { lect.classList.add('allume'); gsap.ticker.remove(tourner); }, 'ecran+=0.4')
+      .add(() => { const v = lect.querySelector('video'); if (v) v.currentTime = 0; }, 'ecran') // la vidéo repart du début quand l'écran s'allume
       .to(el.querySelector('.f-l-barre i'), { width: '18%', duration: 1, ease: 'none' }, 'ecran+=0.4');
   }
 

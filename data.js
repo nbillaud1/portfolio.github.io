@@ -189,6 +189,7 @@ const PROJECTS = [
         stack: ["À compléter"],
         acs: ["AC11.01", "AC12.01"], // à valider
         links: [],
+        video: "assets/projets/brick-breaker/demo.mp4",
         images: []
     },
     {
