@@ -257,6 +257,7 @@ const PROJECTS = [
         stack: ["HTML", "CSS"],
         acs: ["AC21.02", "AC11.04"], // à valider
         links: [],
+        video: "assets/projets/landing-pages/demo.mp4",
         images: []
     },
     {
