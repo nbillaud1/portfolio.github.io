@@ -47,7 +47,7 @@ export function pochette(i) {
 }
 
 // Lecteur de l'en-tête : le disque y entre par la fente, puis l'écran montre la première image du projet
-// (sinon le titre et « Capture à venir »). Décoratif : les images sont aussi dans Preuves.
+// (sinon le titre et « Capture à venir »). Décoratif (aria-hidden) : l'image n'apporte pas d'information au texte.
 function lecteur(p) {
   const T = TEXTES_V2.projet;
   const visuel = p.images.length
@@ -63,7 +63,7 @@ function lecteur(p) {
 function html(i) {
   const T = TEXTES_V2.projet;
   const p = PROJECTS[i];
-  const parties = [...CLES, 'preuves', 'competences'];
+  const parties = [...CLES, 'competences'];
   const credit = (t, v) => `<div><dt>${esc(t)}</dt><dd${vide(v) ? ' class="f-vide"' : ''}>${esc(v)}</dd></div>`;
   const voisin = (k, t) => {
     const n = (k + PROJECTS.length) % PROJECTS.length;
@@ -82,7 +82,7 @@ function html(i) {
       <section class="f-grille f-tete">
         <div class="f-tete-txt">
           <p class="f-et">${esc(p.kind)}</p>
-          <h2 id="fiche-titre" class="f-titre">${esc(p.title)}</h2>
+          <h2 id="fiche-titre" class="f-titre" style="--mot: ${Math.max(...p.title.split(/\s+/).map((m) => m.length))}">${esc(p.title)}</h2>
           <p class="f-accroche">${esc(p.tagline)}</p>
         </div>
         <div class="f-platine"><div class="f-pochette">${pochette(i)}</div>${lecteur(p)}</div>
@@ -90,18 +90,15 @@ function html(i) {
 
       <dl class="f-grille f-credits">
         ${credit(T.type, p.kind)}${credit(T.annee, p.year)}${credit(T.equipe, p.team)}${credit(T.technologies, p.stack.join(', '))}
+        ${p.links.length
+          ? `<div><dt>${esc(T.liens)}</dt><dd><ul class="f-liens">${p.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join('')}</ul></dd></div>`
+          : credit(T.liens, T.aucunLien)}
       </dl>
 
       <div class="f-grille f-corps">
         <ul class="f-sommaire">${parties.map((k) => `<li><a href="#f-${k}">${esc(T.sections[k])}</a></li>`).join('')}</ul>
         <div class="f-textes">
           ${CLES.map((k) => `<section class="f-sec" id="f-${k}"><h3>${esc(T.sections[k])}</h3>${texte(k)}</section>`).join('')}
-          <section class="f-sec" id="f-preuves"><h3>${esc(T.sections.preuves)}</h3>
-            ${p.images.length
-              ? p.images.map((im) => `<img class="f-image" src="simple/${esc(im.src)}" alt="${esc(im.alt)}" loading="lazy">`).join('')
-              : `<div class="f-capture">${esc(T.captureAVenir)}</div>`}
-            ${p.links.length ? `<ul class="f-liens">${p.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join('')}</ul>` : ''}
-          </section>
           <section class="f-sec" id="f-competences"><h3>${esc(T.sections.competences)}</h3>
             <ul class="f-acs">${p.acs.map((a) => `<li><b>${esc(a)}</b><span>${esc(ACS[a] || '')}</span></li>`).join('')}</ul>
           </section>

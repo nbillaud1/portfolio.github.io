@@ -69,6 +69,8 @@ const TEXTES = {
         annee: "Année",
         equipe: "Équipe",
         technologies: "Technologies",
+        liens: "Liens",                 // bandeau de la fiche (version musicale) : GitHub, site en ligne
+        aucunLien: "À compléter",       // à la place des liens quand un projet n'en a pas
         precedent: "Projet précédent",
         suivant: "Projet suivant",
         captureAVenir: "Capture à venir",

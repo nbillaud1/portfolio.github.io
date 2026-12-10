@@ -498,8 +498,10 @@ p { max-width: 60ch; }
 
 /* En-tête : titre à gauche, pochette à droite */
 .f-tete { align-items: center; min-height: 62svh; }
-.f-tete-txt { grid-column: 1 / 6; }
-.f-titre { margin: 18px 0 0; color: var(--accent); font-weight: 820; font-size: clamp(64px, 9vw, 152px); line-height: 0.9; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.f-tete-txt { grid-column: 1 / 6; container-type: inline-size; }
+.f-titre { margin: 18px 0 0; color: var(--accent); font-weight: 820;
+  /* --mot : longueur du plus long mot du titre (js/fiche.js) ; un mot long réduit la taille pour tenir sur une ligne (≈ 0,6 em par lettre) */
+  font-size: min(clamp(64px, 9vw, 152px), 100cqi / (var(--mot, 1) * 0.6)); line-height: 0.9; letter-spacing: -0.04em; overflow-wrap: anywhere; }
 .f-accroche { margin: 28px 0 0; max-width: 34ch; font-family: var(--serif); font-style: italic; font-weight: 350; font-size: clamp(22px, 2vw, 30px); line-height: 1.25; }
 
 /* En-tête : le vinyle seul, sans sa pochette, à gauche du lecteur où il finit rangé (animation dans js/fiche.js) */
@@ -538,7 +540,8 @@ p { max-width: 60ch; }
 
 /* Crédits, façon notes de pochette */
 .f-credits { margin: 8vh 0 0; padding: 0; border-top: 1px solid var(--trait); border-bottom: 1px solid var(--trait); }
-.f-credits div { grid-column: span 3; padding: 22px 0; }
+.f-credits div { grid-column: span 2; padding: 22px 0; }
+.f-credits div:nth-child(n+4) { grid-column: span 3; } /* Technologies et Liens, plus longs */
 .f-credits dt { font-weight: 600; font-size: 12px; font-variation-settings: "wdth" 80; text-transform: uppercase; letter-spacing: 0.18em; color: var(--ligne); }
 .f-credits dd { margin: 8px 0 0; font-size: 18px; }
 .f-vide { opacity: 0.45; }
@@ -556,10 +559,8 @@ p { max-width: 60ch; }
 .f-sec p { margin: 0 0 1em; max-width: 64ch; font-size: 18px; color: rgb(237 232 223 / 0.88); }
 
 /* Preuves */
-.f-image { display: block; width: 100%; height: auto; margin-bottom: 16px; border: 1px solid var(--trait); }
-.f-capture { display: grid; place-items: center; aspect-ratio: 16 / 9; border: 1px dashed var(--trait); color: rgb(237 232 223 / 0.6); }
-.f-liens { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 0; padding: 0; list-style: none; }
-.f-liens a { display: inline-block; padding: 10px 18px; border: 1px solid var(--ligne); border-radius: 40px; font-weight: 600; font-size: 15px; text-decoration: none; }
+.f-liens { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.f-liens a { display: inline-block; padding: 6px 14px; border: 1px solid var(--ligne); border-radius: 40px; font-weight: 600; font-size: 15px; text-decoration: none; }
 .f-liens a:hover { background: var(--ligne); color: #000; }
 
 /* Compétences */
