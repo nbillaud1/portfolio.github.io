@@ -46,6 +46,7 @@ export const content = {
       court: c.name,
       intitule: c.desc,
       definition: `${T.competences.niveau} : ${c.level}.`,
+      niveau: c.level,
       projets: projetsPour(c.levels.flatMap((l) => l.acs.map(([code]) => code))),
       niveaux: c.levels.map((l, n) => ({
         titre: `${T.competences.niveau} ${n + 1} : ${l.title}`,

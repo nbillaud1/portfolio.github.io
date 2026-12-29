@@ -19,23 +19,28 @@ const ART = Array.from({ length: 14 }, (_, k) => {
 }).join('') + '<circle cx="50" cy="50" r="30"/>';
 
 let uid = 0;
-// Pochette du projet i (manchon + vinyle) : en petit dans la tracklist, en grand pendant l'ouverture, disque seul dans la fiche.
-export function pochette(i) {
-  const T = TEXTES_V2.projet;
-  const p = PROJECTS[i], id = 'f-cercle-' + uid++;
-  const annee = vide(p.year) ? '' : p.year;
-  const tour = [p.title, T.face, T.tours, PROFILE.name, annee].filter(Boolean).join('   ').toUpperCase() + '   ';
-  return `<span class="pochette" aria-hidden="true">
-    <span class="v-disque"><span class="v-rotor"><svg class="v-etiquette" viewBox="-50 -50 100 100">
+// Vinyle seul : tour = texte imprimé autour de l'étiquette, centre = grande inscription (aussi utilisé par la popup des compétences).
+export function disque(tour, centre) {
+  const T = TEXTES_V2.projet, id = 'f-cercle-' + uid++;
+  return `<span class="v-disque"><span class="v-rotor"><svg class="v-etiquette" viewBox="-50 -50 100 100">
       <defs><path id="${id}" d="M0 -14.2a14.2 14.2 0 1 1 0 28.4a14.2 14.2 0 1 1 0 -28.4"/></defs>
       <circle r="18.4" class="et-fond"/><circle r="18.4" class="et-grain"/>
       <circle r="17.2" class="et-filet"/><circle r="12.2" class="et-filet"/>
       <text class="et-tour"><textPath href="#${id}" textLength="88" lengthAdjust="spacing">${esc(tour)}</textPath></text>
-      <text class="et-num" y="1.2" text-anchor="middle">${num(i)}</text>
+      <text class="et-num" y="1.2" text-anchor="middle">${esc(centre)}</text>
       <path class="et-onde" d="M-6 6.2q1.5 -2 3 0t3 0t3 0t3 0"/>
       <text class="et-face" y="10.4" text-anchor="middle">${esc(T.face.toUpperCase())}</text>
       <circle r="1.4" class="et-trou"/>
-    </svg></span><span class="v-reflet"></span></span>
+    </svg></span><span class="v-reflet"></span></span>`;
+}
+// Pochette du projet i (manchon + vinyle) : en petit dans la tracklist, en grand pendant l'ouverture, disque seul dans la fiche.
+export function pochette(i) {
+  const T = TEXTES_V2.projet;
+  const p = PROJECTS[i];
+  const annee = vide(p.year) ? '' : p.year;
+  const tour = [p.title, T.face, T.tours, PROFILE.name, annee].filter(Boolean).join('   ').toUpperCase() + '   ';
+  return `<span class="pochette" aria-hidden="true">
+    ${disque(tour, num(i))}
     <span class="v-manchon">
       <svg class="v-art" viewBox="0 0 100 100" preserveAspectRatio="none">${ART}</svg>
       <span class="v-usure"></span>
@@ -203,14 +208,16 @@ export function createFiche({ reduced, stop, start, derriere }) {
     v.currentTime = 0;
     v.play().catch(() => {});
   }
+  const TEINTES = ['--ligne', '--accent', '--fond', '--manchon', '--manchon-clair'];
   const RANGE = 118; // décalage du disque (en % de sa largeur) qui le cache entièrement derrière le lecteur
 
-  function animer(petite, traits) {
+  // petite : la pochette cliquée, dans la tracklist ou dans la popup d'une compétence
+  function animer(i, petite, traits) {
+    const popup = petite.closest('dialog');
     const contenu = el.querySelectorAll('.f-barre, .f-tete-txt, .f-credits, .f-corps, .f-nav');
     const voile = el.querySelector('.f-voile'), svg = el.querySelector('.f-ondes');
     const fDisque = el.querySelector('.f-pochette .v-disque');
     const lect = el.querySelector('.f-lect'), fente = el.querySelector('.f-l-fente'), trait = el.querySelector('.f-l-trait');
-    const i = +petite.closest('[data-fiche]').dataset.fiche;
 
     // Tout est mesuré au départ : un saut à la fin donne le même résultat que l'animation entière.
     const r = petite.getBoundingClientRect();
@@ -218,6 +225,7 @@ export function createFiche({ reduced, stop, start, derriere }) {
     vol.className = 'vol';
     vol.innerHTML = pochette(i);
     document.body.appendChild(vol);
+    if (popup && vol.showPopover) { vol.popover = 'manual'; vol.showPopover(); } // passe au-dessus de la popup (couche supérieure du navigateur)
     const poch = vol.firstElementChild, disque = vol.querySelector('.v-disque'), rotor = vol.querySelector('.v-rotor');
     const manchon = vol.querySelector('.v-manchon'), etiquette = vol.querySelector('.v-etiquette');
     const S = vol.offsetWidth, D = disque.offsetWidth, sortie = 0.58 * D;
@@ -290,6 +298,15 @@ export function createFiche({ reduced, stop, start, derriere }) {
       .to(trait, { opacity: 0, duration: 0.3 }, 'ecran+=0.4')
       .add(() => { lect.classList.add('allume'); gsap.ticker.remove(tourner); }, 'ecran+=0.4')
       .add(lancerVideo, 'ecran'); // la vidéo démarre quand l'écran s'allume
+    // Depuis la popup : elle s'efface puis se ferme, et les couleurs passent peu à peu de sa section à celles de la fiche
+    if (popup) {
+      const avant = getComputedStyle(petite), apres = getComputedStyle(poch), de = {}, vers = {};
+      TEINTES.forEach((t) => { de[t] = avant.getPropertyValue(t).trim(); vers[t] = apres.getPropertyValue(t).trim(); });
+      tl.to(popup, { opacity: 0, '--voile': 0, duration: 0.8, ease: 'sine.inOut' }, 0.1)
+        .add(() => { popup.close(); popup.style.opacity = ''; popup.style.removeProperty('--voile'); }, 0.9)
+        .fromTo([poch, el], de, { ...vers, duration: 2.8, ease: 'sine.inOut' }, 0.6)
+        .add(() => TEINTES.forEach((t) => el.style.removeProperty(t)), 3.4);
+    }
     // Sans vidéo, la barre avance un peu puis reste fixe ; avec une vidéo, elle la suit (remplir)
     if (!lect.querySelector('video')) tl.to(el.querySelector('.f-l-barre i'), { width: '18%', duration: 1, ease: 'none' }, 'ecran+=0.4');
   }
@@ -298,14 +315,15 @@ export function createFiche({ reduced, stop, start, derriere }) {
   // ramène aux projets ; précédent / suivant la remplacent ; avancer rouvre la fiche (sans animation).
   const ficheEnHistorique = () => history.state && history.state.fiche != null;
 
-  function ouvrir(i, depuis, parHistorique) {
+  // rendre : élément qui reprend le focus à la fermeture (par défaut, celui d'où l'on vient)
+  function ouvrir(i, depuis, parHistorique, rendre) {
     if (tl) return;
     el.hidden = false; // avant remplir : un élément masqué ignore scrollTop, la fiche garderait l'ancienne hauteur
     const traits = remplir(i);
     if (ouvert) { history.replaceState({ fiche: i }, ''); poser(traits); el.querySelector('[data-fermer]').focus(); return; }
     if (!parHistorique) history.pushState({ fiche: i }, '');
     ouvert = true;
-    retour = depuis || document.activeElement;
+    retour = rendre || depuis || document.activeElement;
     stop();
     derriere.forEach((d) => { d.inert = true; });
     document.documentElement.classList.add('fiche-ouverte');
@@ -316,7 +334,7 @@ export function createFiche({ reduced, stop, start, derriere }) {
       gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3 });
       el.querySelector('[data-fermer]').focus({ preventScroll: true });
     } else {
-      animer(cachee, traits);
+      animer(i, cachee, traits);
     }
   }
 

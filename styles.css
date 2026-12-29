@@ -11,6 +11,7 @@
   --serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
   --sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
   --onde: cubic-bezier(0.16, 0.84, 0.3, 1);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .91 0 0 0 0 .87 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); /* carton des pochettes */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -322,40 +323,75 @@ p { max-width: 60ch; }
 .bac:hover .bac-court button { color: var(--ligne); }
 .bac-voir { margin-left: 10px; color: var(--ligne); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
-/* Popup d'une compétence (js/ui.js) */
+/* Popup d'une compétence (js/ui.js) : une pochette de disque ; son vinyle en sort à droite (en haut sur petit écran) et tourne. */
 .comp-pop {
-  width: min(880px, calc(100vw - 32px)); max-height: min(84svh, 900px); padding: 0; overflow-y: auto; overscroll-behavior: contain;
-  --trait: color-mix(in oklab, var(--ligne) 28%, transparent);
-  border: 1px solid var(--trait); background: var(--fond); color: var(--papier);
+  --manchon: #0d0819; --trait: color-mix(in oklab, var(--ligne) 26%, transparent); --sortie: 130px;
+  width: min(820px, calc(100vw - 32px)); max-width: none; max-height: none; padding: 0; border: 0; overflow: visible;
+  background: none; color: var(--papier); translate: -60px;
 }
-.comp-pop::backdrop { background: rgb(0 0 0 / 0.72); }
-.comp-pop[open] { animation: pop 0.35s var(--onde); }
-@keyframes pop { from { opacity: 0; transform: translateY(16px); } }
+.comp-pop::backdrop { background: rgb(3 1 6 / 0.82); opacity: var(--voile, 1); }
+.comp-pop[open] { animation: pop 0.45s var(--onde); }
+@keyframes pop { from { opacity: 0; transform: translateY(24px); } }
 html:has(.comp-pop[open]) body { overflow: hidden; }
-.cp-corps { padding: 0 36px 36px; }
-.cp-tete { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 32px 0 18px; background: var(--fond); }
-.cp-tete p { margin: 10px 0 0; font-size: 16px; }
-.cp-fermer { flex: none; padding: 6px 14px; border: 1px solid var(--ligne); font-weight: 600; font-size: 15px; }
-.cp-fermer:hover { background: var(--ligne); color: #000; }
-.comp-pop h4 { margin: 34px 0 12px; font-weight: 600; font-size: 16px; color: var(--accent); }
-.comp-pop .cp-tete + h4 { margin-top: 10px; }
-.cp-projets { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.cp-projets button { padding: 4px 11px; border: 1px solid var(--ligne); font-weight: 600; font-size: 14px; line-height: 1.4; text-align: left; }
-.cp-projets button:hover { background: var(--ligne); color: #000; }
+.cp-disque { position: absolute; right: calc(-1 * var(--sortie)); top: 50%; width: min(520px, 76svh); aspect-ratio: 1; translate: 0 -50%; pointer-events: none; animation: cp-sort 1s 0.2s var(--onde) backwards; }
+@keyframes cp-sort { from { transform: translate(var(--cp-dx, calc(-1 * var(--sortie))), var(--cp-dy, 0)); } }
+.cp-disque .et-tour { font-size: 2.9px; }
+.cp-disque .v-rotor { animation: tourne 7s linear infinite; }
+.cp-pochette {
+  position: relative; max-height: min(84svh, 880px); padding: 0 40px 40px; overflow-y: auto; overscroll-behavior: contain;
+  border-radius: 4px; background: var(--grain) var(--manchon); scrollbar-width: thin; scrollbar-color: var(--ligne) transparent;
+  box-shadow: 0 0 0 1px var(--trait), 24px 0 50px -8px rgb(0 0 0 / 0.8);
+}
+.cp-tete { position: sticky; top: 0; z-index: 2; margin: 0 -40px; padding: 34px 96px 24px 40px; background: var(--grain) var(--manchon); border-bottom: 1px solid var(--trait); }
+.cp-paliers { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(90deg, transparent 45%, #000); mask-image: linear-gradient(90deg, transparent 45%, #000); }
+.cp-paliers path { fill: none; stroke: var(--ligne); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cp-nom { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.cp-niveau { padding: 5px 14px 6px; border-radius: 999px; background: var(--ligne); color: #0b0614; font-weight: 700; font-size: 15px; line-height: 1.3; }
+.cp-niveau, .cp-disque { text-shadow: none; }
+.comp-pop .cp-tete p { position: relative; margin: 12px 0 0; font-size: 17px; }
+.cp-fermer { position: absolute; right: 28px; top: 30px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--accent); transition: color 0.2s, transform 0.35s var(--onde); }
+.cp-fermer svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 5; }
+.cp-fermer:hover { color: var(--ligne); transform: rotate(90deg); }
 .comp-pop :focus-visible { outline-offset: 3px; }
+.comp-pop h4 { margin: 44px 0 14px; font-family: var(--serif); font-weight: 600; font-variation-settings: "opsz" 72, "SOFT" 30, "WONK" 0; font-size: 24px; line-height: 1.15; letter-spacing: -0.01em; color: var(--accent); }
+.comp-pop .cp-tete + h4 { margin-top: 28px; }
+/* Projets concernés : les pochettes de la tracklist, en violet ; au survol, le vinyle dépasse */
+.cp-projets { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 22px; }
+.cp-projets button { display: block; width: 84px; font-weight: 600; font-size: 14px; line-height: 1.25; text-align: left; transition: color 0.2s; }
+.cp-projets .pochette { --manchon: #150c29; --manchon-clair: #1c1038; margin-bottom: 10px; }
+.cp-projets .v-disque, .cp-projets .v-manchon { transition: transform 0.6s var(--onde); }
+.cp-projets button:hover, .cp-liens button:hover { color: var(--ligne); }
+.cp-projets button:hover .v-disque, .cp-projets button:focus-visible .v-disque { transform: translateX(24%); }
+.cp-projets button:hover .v-manchon, .cp-projets button:focus-visible .v-manchon { transform: translateY(-2px) rotate(-2deg); }
+/* AC : une liste de pistes, chaque projet précédé d'un petit vinyle */
 .cp-acs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--trait); }
-.cp-acs > li { display: grid; grid-template-columns: 76px 1fr 1fr; gap: 6px 20px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--trait); font-size: 16px; line-height: 1.4; }
+.cp-acs > li { display: grid; grid-template-columns: 76px 1.35fr 1fr; gap: 6px 22px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--trait); font-size: 16px; line-height: 1.4; }
 .cp-acs b { font-weight: 800; font-variation-settings: "wdth" 75; color: var(--ligne); letter-spacing: 0.04em; }
-.cp-vide > span, .comp-pop .cp-aucun { color: rgb(237 232 223 / 0.62); }
+.cp-liens { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.cp-liens button { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; line-height: 1.4; text-align: left; transition: color 0.2s; }
+.cp-liens button::before { content: ''; flex: none; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle closest-side, var(--manchon) 0 14%, var(--ligne) 18% 46%, #26232c 50% 88%, #57506a 92%); }
+.cp-vide > span, .comp-pop .cp-aucun { color: rgb(237 232 223 / 0.6); }
 .comp-pop .cp-aucun { margin: 0; font-size: 14px; }
+@media (min-width: 1280px) { .comp-pop { --sortie: 240px; translate: -110px; } }
+@media (max-width: 1023px) {
+  .comp-pop { translate: 0 34px; --cp-dx: 0; --cp-dy: 70px; }
+  .cp-disque { right: 20px; top: -70px; width: 220px; translate: none; }
+  .cp-pochette { max-height: 78svh; box-shadow: 0 0 0 1px var(--trait), 0 -12px 30px rgb(0 0 0 / 0.7); }
+}
 @media (max-width: 767px) {
   .bac-voir { display: block; width: fit-content; margin: 4px 0 0; }
-  .cp-corps { padding: 0 20px 24px; }
-  .cp-tete { padding-top: 22px; }
-  .cp-acs > li { grid-template-columns: 70px 1fr; }
+  .cp-pochette { padding: 0 20px 28px; }
+  .cp-tete { margin: 0 -20px; padding: 24px 68px 18px 20px; }
+  .cp-fermer { right: 12px; top: 18px; }
+  .cp-projets { gap: 20px 18px; }
+  .cp-acs > li { grid-template-columns: 70px 1fr; column-gap: 14px; }
   .cp-acs > li > :last-child { grid-column: 2; }
 }
-@media (prefers-reduced-motion: reduce) { .comp-pop[open] { animation: none; } }
+@media (max-height: 560px) { .cp-tete { position: relative; } }
+@media (prefers-reduced-motion: reduce) {
+  .comp-pop[open], .cp-disque, .cp-disque .v-rotor { animation: none; }
+  .cp-fermer, .cp-projets .v-disque, .cp-projets .v-manchon { transition: none; }
+}
 
 .technos { margin-top: 72px; }
 .technos ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 26px; }
@@ -594,6 +630,7 @@ html:has(.comp-pop[open]) body { overflow: hidden; }
 
 /* Pendant l'ouverture : la pochette en vol, au-dessus de tout */
 .vol { position: fixed; left: 50%; top: 50%; z-index: 27; width: min(56vmin, 440px); pointer-events: none; perspective: 1400px; }
+.vol[popover] { right: auto; bottom: auto; height: auto; margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit; }
 .vol .pochette { filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.7)); }
 
 /* Crédits, façon notes de pochette */
@@ -651,7 +688,7 @@ html:has(.comp-pop[open]) body { overflow: hidden; }
 }
 
 /* ---------- Pochette d'un projet (js/fiche.js, pochette()) : même dessin à toutes les tailles ---------- */
-.pochette { --manchon: #0a1205; display: block; position: relative; aspect-ratio: 1; container-type: inline-size; transform-style: preserve-3d; }
+.pochette { --manchon: #0a1205; --manchon-clair: #13210a; display: block; position: relative; aspect-ratio: 1; container-type: inline-size; transform-style: preserve-3d; }
 /* Vinyle : sillons fins, plages entre les morceaux, zone lisse, rebord, étiquette imprimée */
 .v-disque { position: absolute; inset: 3%; border-radius: 50%; }
 .v-rotor {
@@ -688,12 +725,12 @@ html:has(.comp-pop[open]) body { overflow: hidden; }
   position: absolute; inset: 0; overflow: hidden; border-radius: 0.8cqw;
   background-color: var(--manchon);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .91 0 0 0 0 .87 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(120% 90% at 20% 10%, #13210a, transparent 60%);
-  box-shadow: inset 0 0 0 1px rgb(180 255 31 / 0.24), inset -2.4cqw 0 2.4cqw -1.6cqw rgb(0 0 0 / 0.75), inset 0 0 6cqw rgb(0 0 0 / 0.45);
+    var(--grain),
+    radial-gradient(120% 90% at 20% 10%, var(--manchon-clair), transparent 60%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ligne) 24%, transparent), inset -2.4cqw 0 2.4cqw -1.6cqw rgb(0 0 0 / 0.75), inset 0 0 6cqw rgb(0 0 0 / 0.45);
 }
 .v-art { position: absolute; inset: 0; width: 100%; height: 100%; }
-.v-art path, .v-art circle { fill: none; stroke: #B4FF1F; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.v-art path, .v-art circle { fill: none; stroke: var(--ligne); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .v-art circle { opacity: 0.5; }
 .v-usure {
   position: absolute; inset: 3%; border-radius: 50%; mix-blend-mode: screen; pointer-events: none;
@@ -701,11 +738,11 @@ html:has(.comp-pop[open]) body { overflow: hidden; }
     rgb(237 232 223 / 0.08) 90% 94%, transparent 97%);
 }
 .m-num { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-54%); text-align: center;
-  font: 820 38cqw/1 var(--serif); letter-spacing: -0.05em; color: #F3FFD1; text-shadow: 0 0.6cqw 2cqw rgb(0 0 0 / 0.5); }
+  font: 820 38cqw/1 var(--serif); letter-spacing: -0.05em; color: var(--accent); text-shadow: 0 0.6cqw 2cqw rgb(0 0 0 / 0.5); }
 .m-haut { position: absolute; left: 7%; right: 7%; top: 6%; display: flex; justify-content: space-between;
-  font: 600 3.2cqw/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: #B4FF1F; }
-.m-titre { position: absolute; left: 7%; bottom: 6%; font: italic 400 8cqw/1 var(--serif); color: #F3FFD1; }
-.m-face { position: absolute; right: 7%; bottom: 6.6%; font: 600 3.2cqw/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: #B4FF1F; }
+  font: 600 3.2cqw/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ligne); }
+.m-titre { position: absolute; left: 7%; bottom: 6%; font: italic 400 8cqw/1 var(--serif); color: var(--accent); }
+.m-face { position: absolute; right: 7%; bottom: 6.6%; font: 600 3.2cqw/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ligne); }
 .v-lustre { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.10) 46%, rgb(255 255 255 / 0.03) 50%, transparent 58%) 100% 0 / 260% 100% no-repeat; }
 /* En petit, seul le numéro reste lisible */
 @container (max-width: 140px) { .m-haut, .m-titre, .m-face { display: none; } .v-manchon { border-radius: 2px; } }

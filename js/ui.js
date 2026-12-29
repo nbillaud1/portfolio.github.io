@@ -2,7 +2,7 @@
 // Réf. : docs/design/DA.md §5.
 import Lenis from 'lenis';
 import { GENRES } from './genres.js';
-import { createFiche, pochette, ondes } from './fiche.js';
+import { createFiche, pochette, disque, ondes } from './fiche.js';
 
 const { gsap, ScrollTrigger, SplitText, CustomEase } = window;
 
@@ -84,20 +84,34 @@ export function renderContent(content) {
     .forEach((el) => el.setAttribute('data-app', ''));
 }
 
-// Popup d'une compétence : les projets concernés, puis tous ses AC par niveau, chacun avec ses projets.
+// Popup d'une compétence, façon pochette de disque : le vinyle qui en sort, les projets concernés (leurs pochettes),
+// puis tous les AC par niveau, chacun avec ses projets.
+// Lignes en paliers de l'en-tête : même dessin que la nappe boom bap.
+const PALIERS = Array.from({ length: 9 }, (_, k) => {
+  let d = `M0 ${12 + k * 11}`;
+  for (let x = 0; x < 20; x++) d += `V${12 + k * 11 - ((x * 7 + k * 5) % 11 % 4) * 4}H${(x + 1) * 20}`;
+  return `<path d="${d}" opacity="${(0.25 + k * 0.08).toFixed(2)}"/>`;
+}).join('');
+
 function popCompetence(c, T) {
-  const projets = (liste) => liste.length
-    ? `<ul class="cp-projets">${liste.map((p) => `<li><button type="button" data-projet="${p.i}">${esc(p.titre)}</button></li>`).join('')}</ul>`
-    : `<p class="cp-aucun">${esc(T.aucunProjet)}</p>`;
-  return `<div class="cp-corps">
+  const aucun = `<p class="cp-aucun">${esc(T.aucunProjet)}</p>`;
+  const liens = (liste) => liste.length
+    ? `<ul class="cp-liens">${liste.map((p) => `<li><button type="button" data-projet="${p.i}">${esc(p.titre)}</button></li>`).join('')}</ul>` : aucun;
+  // Autour de l'étiquette : « compétence • niveau • », répété si c'est court, pour garder des lettres assez serrées
+  const phrase = `${c.court} • ${c.niveau} • `.toUpperCase();
+  const tour = phrase.repeat(Math.max(1, Math.floor(40 / phrase.length)));
+  return `<div class="cp-disque" aria-hidden="true">${disque(tour, c.id)}</div>
+  <div class="cp-pochette">
     <header class="cp-tete">
-      <div><h3 id="comp-pop-titre" class="bac-court">${esc(c.court)}</h3><p>${esc(c.intitule)} ${esc(c.definition)}</p></div>
-      <button type="button" class="cp-fermer" data-fermer>${esc(T.fermer)}</button>
+      <svg class="cp-paliers" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true">${PALIERS}</svg>
+      <div class="cp-nom"><h3 id="comp-pop-titre" class="bac-court">${esc(c.court)}</h3><span class="cp-niveau">${esc(c.niveau)}</span></div>
+      <p>${esc(c.intitule)}</p>
+      <button type="button" class="cp-fermer" data-fermer autofocus aria-label="${esc(T.fermer)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20"/></svg></button>
     </header>
     <h4>${esc(T.projets)}</h4>
-    ${projets(c.projets)}
+    ${c.projets.length ? `<ul class="cp-projets">${c.projets.map((p) => `<li><button type="button" data-projet="${p.i}">${pochette(p.i)}${esc(p.titre)}</button></li>`).join('')}</ul>` : aucun}
     ${c.niveaux.map((n) => `<h4>${esc(n.titre)}</h4>
-    <ul class="cp-acs">${n.acs.map((a) => `<li${a.projets.length ? '' : ' class="cp-vide"'}><b>${esc(a.code)}</b><span>${esc(a.label)}</span>${projets(a.projets)}</li>`).join('')}</ul>`).join('')}
+    <ul class="cp-acs">${n.acs.map((a) => `<li${a.projets.length ? '' : ' class="cp-vide"'}><b>${esc(a.code)}</b><span>${esc(a.label)}</span>${liens(a.projets)}</li>`).join('')}</ul>`).join('')}
   </div>`;
 }
 
@@ -398,19 +412,22 @@ export function createUI({ content, mobile, reduced, audio, onGenre, onRing }) {
   });
 
   // ----- Popup d'une compétence (<dialog> : Échap, focus et arrière-plan inerte gérés par le navigateur) -----
+  let compOuverte = null; // bouton de la compétence affichée : il reprend le focus à la fermeture d'une fiche ouverte d'ici
   document.querySelectorAll('[data-comp]').forEach((b) => {
     on(b, 'click', () => {
+      compOuverte = b;
       pop.innerHTML = popCompetence(content.competences.liste[+b.dataset.comp], content.textes.competences);
       if (lenis) lenis.stop();
       pop.showModal();
-      pop.scrollTop = 0;
     });
   });
   on(pop, 'click', (e) => {
     const p = e.target.closest('[data-projet]');
+    // Pochette d'un projet concerné : elle s'envole vers la fiche, qui ferme la popup pendant l'animation
+    if (p && !reduced && p.querySelector('.pochette')) { fiche.ouvrir(+p.dataset.projet, p, false, compOuverte); return; }
     // e.target === pop : clic sur le fond, autour de la popup
     if (p || e.target === pop || e.target.closest('[data-fermer]')) pop.close();
-    if (p) fiche.ouvrir(+p.dataset.projet); // après close() : le focus est revenu sur la compétence, la fiche l'y rendra
+    if (p) fiche.ouvrir(+p.dataset.projet, null, false, compOuverte);
   });
   // « close » arrive après l'ouverture d'une fiche : ne pas relancer le défilement derrière elle
   on(pop, 'close', () => { if (lenis && !fiche.ouvert) lenis.start(); });
