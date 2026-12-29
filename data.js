@@ -278,16 +278,28 @@ const PROJECTS = [
     },
     {
         slug: "tasklist-app",
-        title: "TaskListApp",
-        tagline: "Lorem ipsum dolor sit amet, gestion de tâches.",
-        kind: "À compléter",
-        year: "À compléter",
-        team: "À compléter",
-        stack: ["À compléter"],
+        title: "ALT-F4",
+        tagline: "Application Android pour gérer ses tâches et garder le rythme.",
+        kind: "Projet scolaire",
+        year: "2026",
+        team: "Équipe de 2",
+        stack: ["Kotlin", "Jetpack Compose", "Room", "Android Studio"],
         acs: ["AC21.03", "AC11.04"], // à valider
         links: [{ label: "Code sur GitHub", url: "https://github.com/nbillaud1/task_list_app" }],
         video: "assets/projets/tasklist-app/demo.mp4",
-        images: []
+        images: [],
+        sections: {
+            contexte: "ALT-F4 est un projet scolaire de développement mobile, réalisé à deux en deuxième année de BUT Informatique, de février à mars 2026. Son nom veut dire « Application de Listage de Tâches », avec un clin d'œil au raccourci clavier qui ferme une fenêtre.",
+            objectif: "Créer une application Android complète pour noter ses tâches, les retrouver par jour, et donner envie de les terminer à temps.",
+            role: "Nous nous sommes partagé le travail. J'ai notamment développé le calendrier, les filtres, les tâches récurrentes, l'ajout de photos, le mode sombre et la série de tâches accomplies, une flamme qui grandit tant qu'aucune tâche n'est en retard.",
+            choix: [
+                "L'application est écrite en Kotlin, avec Jetpack Compose pour les écrans. Les données, la logique et l'affichage sont séparés : quand une tâche change, les écrans se mettent à jour tout seuls.",
+                "Les tâches sont enregistrées sur le téléphone avec Room. L'application marche donc sans connexion et sans compte.",
+                "Une tâche récurrente n'est enregistrée qu'une seule fois. Le calendrier calcule les jours où elle revient, et la date avance quand on la termine."
+            ],
+            difficultes: "Le plus difficile a été de découvrir Kotlin et Jetpack Compose en même temps. Un écran n'y est pas modifié étape par étape : on décrit ce qu'il doit afficher selon les données. Il a fallu s'habituer à cette façon de penser avant d'avancer vite.",
+            resultats: "L'application permet de créer, modifier, rechercher et filtrer ses tâches, avec une photo, une date limite et une récurrence. Tant qu'elle est ouverte, elle envoie des rappels pour les tâches en retard, et une pluie de confettis récompense chaque tâche terminée."
+        }
     },
     {
         slug: "ssbutips",
