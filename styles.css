@@ -304,6 +304,12 @@ p { max-width: 60ch; }
 .comp-liste { grid-column: 6 / 13; padding-top: 8vh; }
 .bacs { list-style: none; margin: 0; padding: 0; display: grid; gap: 44px; }
 .bac { display: grid; grid-template-columns: auto 1fr; column-gap: 20px; align-items: baseline; }
+.bac .cp-nom { position: static; } /* la zone cliquable du bouton reste calée sur toute la ligne */
+/* Niveau dans la liste : en contour, comme le numéro (pleine dans la popup) */
+.bac .cp-niveau {
+  padding: 3px 11px 2px; border: 1px solid var(--ligne); background: none; color: var(--ligne);
+  font-weight: 800; font-variation-settings: "wdth" 75; font-size: 14px; letter-spacing: 0.06em; transition: background-color 0.2s, color 0.2s;
+}
 .bac-id {
   grid-row: 1 / 3; align-self: start; margin-top: 0.7em; padding: 3px 7px 2px;
   border: 1px solid var(--ligne); color: var(--ligne);
@@ -319,9 +325,9 @@ p { max-width: 60ch; }
 .bac-court button:focus-visible { outline: none; }
 .bac-court button:focus-visible::after { outline: 1px solid var(--accent); }
 .bac-id { transition: background-color 0.2s, color 0.2s; }
-.bac:hover .bac-id { background: var(--ligne); color: #000; }
+.bac:hover .bac-id, .bac:hover .cp-niveau { background: var(--ligne); color: #000; }
 .bac:hover .bac-court button { color: var(--ligne); }
-.bac-voir { margin-left: 10px; color: var(--ligne); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.bac-voir { color: var(--ligne); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
 /* Popup d'une compétence (js/ui.js) : une pochette de disque ; son vinyle en sort à droite (en haut sur petit écran) et tourne. */
 .comp-pop {
@@ -379,7 +385,8 @@ html:has(.comp-pop[open]) body { overflow: hidden; }
   .cp-pochette { max-height: 78svh; box-shadow: 0 0 0 1px var(--trait), 0 -12px 30px rgb(0 0 0 / 0.7); }
 }
 @media (max-width: 767px) {
-  .bac-voir { display: block; width: fit-content; margin: 4px 0 0; }
+  .bac .cp-nom { gap: 6px 12px; }
+  .bac .cp-niveau { padding: 3px 9px 2px; font-size: 13px; }
   .cp-pochette { padding: 0 20px 28px; }
   .cp-tete { margin: 0 -20px; padding: 24px 68px 18px 20px; }
   .cp-fermer { right: 12px; top: 18px; }

@@ -68,8 +68,8 @@ export function renderContent(content) {
   $('[data-competences]').innerHTML = content.competences.liste.map((c, i) => `
     <li class="bac" data-app>
       <span class="bac-id">${esc(c.id)}</span>
-      <div><h3 class="bac-court"><button type="button" data-comp="${i}" aria-haspopup="dialog">${esc(c.court)}</button></h3><p class="bac-intitule">${esc(c.intitule)}</p></div>
-      <p class="bac-def">${esc(c.definition)} <span class="bac-voir">${esc(T.competences.voir)}</span></p>
+      <div><div class="cp-nom"><h3 class="bac-court"><button type="button" data-comp="${i}" aria-haspopup="dialog">${esc(c.court)}</button></h3><span class="cp-niveau">${esc(c.niveau)}</span></div><p class="bac-intitule">${esc(c.intitule)}</p></div>
+      <p class="bac-def"><span class="bac-voir">${esc(T.competences.voir)}</span></p>
     </li>`).join('');
   $('[data-technos]').innerHTML = content.competences.technos.map((t) => `<li>${esc(t.nom)}<b>${t.n}</b></li>`).join('');
 

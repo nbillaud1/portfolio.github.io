@@ -141,7 +141,7 @@ const TEXTES_V2 = {
     },
     competences: {
         note: "Référentiel du BUT Informatique, parcours RADCV.",
-        niveau: "Niveau",                                    // affiché « Niveau : Confirmé. »
+        niveau: "Niveau",                                    // affiché « Niveau 1 : titre du niveau » dans la popup
         technos: "Technos les plus présentes (projets et travaux d'école qui les citent)",
         // Popup d'une compétence (au clic) : ses projets, puis tous ses AC avec les projets associés
         voir: "Voir les projets associés",
