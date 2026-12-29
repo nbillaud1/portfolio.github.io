@@ -111,7 +111,8 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
   const cleanups = [];
   const on = (el, ev, fn, opts) => { el.addEventListener(ev, fn, opts); cleanups.push(() => el.removeEventListener(ev, fn, opts)); };
 
-  history.scrollRestoration = 'manual';
+  // Passer par ScrollTrigger : il rétablit sinon la valeur 'auto' lue à son chargement, et la page rouvre là où on l'avait quittée.
+  ScrollTrigger.clearScrollMemory('manual');
   window.scrollTo(0, 0);
   document.body.classList.add('verrou');
 
