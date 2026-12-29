@@ -367,11 +367,30 @@ const PROJECTS = [
         kind: "Projet scolaire",
         year: "2026",
         team: "Équipe de 5",
-        stack: ["Vue.js", "Spring Boot", "MySQL", "PWA"],
+        stack: ["Vue.js", "Spring Boot", "MySQL", "PWA", "Docker"],
         acs: ["AC21.02", "AC24.03", "AC25.02"],
-        links: [],
+        links: [
+            { label: "Documentation", url: "https://les-baroudeurs-du-bit.github.io/mkdocs/" },
+            { label: "Manuel d'utilisation", url: "https://les-baroudeurs-du-bit.github.io/mkdocs_manuel_utilisation/" }
+        ],
         video: "assets/projets/road-404/demo.mp4",
-        images: []
+        images: [],
+        sections: {
+            contexte: "Road 404 est un projet scolaire de troisième année de BUT Informatique, commencé à l'automne 2026 et réalisé à cinq pour une cliente. L'application sert à préparer un road trip, puis à le suivre une fois sur la route.",
+            objectif: "Réunir tout le voyage au même endroit : les journées, les étapes, les hébergements, les activités et le budget. On le prépare plutôt sur ordinateur, puis on le consulte sur téléphone, même sans connexion.",
+            role: [
+                "Je suis chef de projet : je répartis les tâches et je contrôle que tout avance.",
+                "Je me suis aussi occupé de la plus grande part du front, c'est-à-dire des écrans de l'application : les journées et leurs étapes, les hébergements, le budget et le tableau de bord.",
+                "L'équipe s'appuie sur l'IA, avec des choix et des relectures qui restent les nôtres. Pour savoir ce qu'elle consomme vraiment, j'ai créé un compteur qui affiche en direct les tokens utilisés par chacun."
+            ],
+            choix: [
+                "Les écrans sont faits avec Vue.js et le serveur avec Spring Boot et MySQL. L'application est une PWA : elle s'ouvre dans le navigateur et s'installe comme une application classique.",
+                "Le guidage est confié à Google Maps : un bouton ouvre directement l'étape choisie. Nous n'avons donc pas eu à refaire un GPS.",
+                "Chaque modification est relue par un autre membre de l'équipe et passe des tests automatiques. Si tout est bon, elle est mise en ligne sur notre serveur."
+            ],
+            difficultes: "Le plus difficile est de s'adapter aux demandes de la cliente, qui évoluent pendant le projet. En décembre, elle a par exemple demandé en priorité un assistant sur le tableau de bord, capable de répondre à l'écrit comme à la voix : ce qu'il reste à payer aujourd'hui, la prochaine étape, la route restante. Il a fallu revoir nos priorités et répartir de nouveau le travail.",
+            resultats: "Le projet est encore en cours. L'application permet déjà de créer un road trip, d'organiser ses journées, de suivre son budget, de consulter ses étapes hors ligne et d'interroger l'assistant, JeremIA."
+        }
     }
 ];
 
