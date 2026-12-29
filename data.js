@@ -217,7 +217,7 @@ const PROJECTS = [
         slug: "latice",
         title: "Latice",
         tagline: "Jeu de plateau entre Scrabble et Dominos.",
-        kind: "SAE",
+        kind: "Projet scolaire",
         year: "2025",
         team: "Équipe de 5",
         stack: ["Java", "JavaFX", "Scene Builder", "Maven", "JUnit"],
@@ -226,7 +226,7 @@ const PROJECTS = [
         video: "assets/projets/latice/demo.mp4",
         images: [],
         sections: {
-            contexte: "Latice est une SAE de première année de BUT Informatique, réalisée à cinq d'avril à juin 2025. Il s'agit d'adapter sur ordinateur un jeu de plateau pour deux joueurs, à mi-chemin entre le Scrabble et les dominos.",
+            contexte: "Latice est un projet scolaire de première année de BUT Informatique, réalisé à cinq d'avril à juin 2025. Il s'agit d'adapter sur ordinateur un jeu de plateau pour deux joueurs, à mi-chemin entre le Scrabble et les dominos.",
             objectif: "Obtenir une partie jouable du début à la fin, avec toutes les règles. Chaque tuile posée doit partager la forme ou la couleur de toutes ses voisines, et les meilleures poses rapportent des pierres qui permettent de rejouer. Le gagnant est celui qui se débarrasse de ses tuiles, ou qui en a le moins à la fin des tours.",
             role: "J'étais chef de projet et je me suis occupé principalement de l'interface : le plateau conçu avec Scene Builder, le glisser-déposer des tuiles, les menus, l'écran des règles et les animations. J'ai aussi écrit des tests automatiques pour les règles.",
             choix: [
@@ -319,7 +319,7 @@ const PROJECTS = [
         slug: "road-404",
         title: "Road 404",
         tagline: "Application de planification de road trip, utilisable hors ligne.",
-        kind: "SAE",
+        kind: "Projet scolaire",
         year: "2026",
         team: "Équipe de 5",
         stack: ["Vue.js", "Spring Boot", "MySQL", "PWA"],
