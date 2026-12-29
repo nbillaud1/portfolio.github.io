@@ -151,15 +151,6 @@ function renderHome() {
 /* ---------- Page projet ---------- */
 
 function renderSection(p, key) {
-    if (key === 'preuves') {
-        const gallery = p.images.length
-            ? p.images.map(img => `<figure><img src="${img.src}" alt="${img.alt}" loading="lazy"><figcaption>${img.alt}</figcaption></figure>`).join('')
-            : `<figure>${placeholder(T.pageProjet.captureAVenir)}</figure><figure>${placeholder(T.pageProjet.captureAVenir)}</figure>`;
-        const links = p.links.length
-            ? `<div class="links">${p.links.map(l => `<a class="btn" href="${l.url}" target="_blank" rel="noopener">${linkIcon(l.url)}${l.label}</a>`).join('')}</div>`
-            : '';
-        return `<div class="gallery">${gallery}</div>${links}`;
-    }
     if (key === 'competences') {
         return `<ul class="ac-links">${p.acs.map(code => {
             const ac = AC_INDEX.get(code);
@@ -199,6 +190,7 @@ function renderProject(slug) {
                     <div><dt>${T.pageProjet.equipe}</dt><dd>${p.team}</dd></div>
                     <div><dt>${T.pageProjet.technologies}</dt><dd>${p.stack.join(', ')}</dd></div>
                 </dl>
+                ${p.links.length ? `<div class="links">${p.links.map(l => `<a class="btn" href="${l.url}" target="_blank" rel="noopener">${linkIcon(l.url)}${l.label}</a>`).join('')}</div>` : ''}
             </header>
             <div class="wrap"><div class="cover">${media(p)}</div></div>
             <div class="wrap project-body">

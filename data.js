@@ -85,7 +85,6 @@ const TEXTES = {
             choix: "Choix techniques",
             difficultes: "Difficultés rencontrées",
             resultats: "Résultats et retours",
-            preuves: "Preuves",
             competences: "Compétences démontrées"
         }
     },
