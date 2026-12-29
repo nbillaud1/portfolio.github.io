@@ -26,8 +26,8 @@ const PROFILE = {
 };
 
 const PASSIONS = {
-    music: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-    sport: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    music: "J'ai fait cinq ans de conservatoire, au piano. Aujourd'hui, la musique, sous tous les styles, me suit dans mon quotidien et dans mon travail.",
+    sport: "Je pratique le tennis de table et la musculation. J'y trouve deux choses qui me servent aussi dans mes projets : la régularité, pour progresser séance après séance, et le goût du défi.",
     sportImage: null // { src: "assets/passions/sport.jpg", alt: "…" }
 };
 
