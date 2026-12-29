@@ -314,6 +314,8 @@ export function createFiche({ reduced, stop, start, derriere }) {
   // Historique : ouvrir une fiche ajoute une entrée (même adresse), si bien que le retour du navigateur
   // ramène aux projets ; précédent / suivant la remplacent ; avancer rouvre la fiche (sans animation).
   const ficheEnHistorique = () => history.state && history.state.fiche != null;
+  // Page rechargée fiche ouverte : l'entrée garde son état, et fermer la fiche suivante reculerait vers elle sans rien fermer.
+  if (ficheEnHistorique()) history.replaceState(null, '');
 
   // rendre : élément qui reprend le focus à la fermeture (par défaut, celui d'où l'on vient)
   function ouvrir(i, depuis, parHistorique, rendre) {

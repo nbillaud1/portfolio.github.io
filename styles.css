@@ -554,6 +554,11 @@ html:has(.comp-pop[open]) body { overflow: hidden; }
   .platine-secteurs li { position: static; }
   .platine.ouvert .secteur { position: static; translate: none !important; scale: none !important; display: block; width: 100%; padding: 10px 4px; opacity: 1 !important; background: #000; text-align: center; font-size: 12px; }
   .secteur small { font-size: 10px; }
+  /* Ici rien ne grossit : la partie survolée (ou touchée) se remplit de sa couleur, celle en cours est encadrée. */
+  .platine.ouvert .secteur { border-radius: 6px; transition: background-color 0.15s, color 0.15s; }
+  .platine.ouvert .secteur[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--c); }
+  .platine.ouvert .secteur:is(:hover, :focus-visible, :active) { background: var(--c); color: #000; text-shadow: none; }
+  .platine.ouvert .secteur:is(:hover, :focus-visible, :active) small { opacity: 1; }
   /* Lecteur : pause et couper ; le nom du genre passe au-dessus des boutons, à gauche de la platine. */
   .lecteur { left: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); gap: 8px; }
   .l-volume { display: none; }
