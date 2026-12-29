@@ -261,15 +261,16 @@ const PROJECTS = [
         images: []
     },
     {
-        slug: "sae-erp",
-        title: "ERP IUT",
-        tagline: "Gestion des fiches ressources pour les IUT.",
+        slug: "road-404",
+        title: "Road 404",
+        tagline: "Application de planification de road trip, utilisable hors ligne.",
         kind: "SAE",
-        year: "À compléter",
-        team: "Équipe",
-        stack: ["Vue.js", "Spring Boot", "Figma"],
-        acs: ["AC21.02", "AC24.03", "AC25.02"],
-        links: [{ label: "Code sur GitHub", url: "https://github.com/nbillaud1/sae_erp" }],
+        year: "2026",
+        team: "Équipe de 5",
+        stack: ["Vue.js", "Spring Boot", "MySQL", "PWA"],
+        acs: ["AC21.02", "AC24.03", "AC25.02"], // à valider
+        links: [],
+        video: "assets/projets/road-404/demo.mp4",
         images: []
     }
 ];
