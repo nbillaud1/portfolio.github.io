@@ -255,7 +255,26 @@ const PROJECTS = [
             { label: "Code sur GitHub", url: "https://github.com/nbillaud1/woos" }
         ],
         video: "assets/projets/woos/demo.mp4",
-        images: []
+        images: [],
+        sections: {
+            contexte: "wOOs est un projet personnel né de mon goût pour la musique. Je voulais un jeu de soirée simple à lancer entre amis, sur un seul écran ou chacun sur son appareil.",
+            objectif: "Un mot est tiré au sort. Chaque joueur, à son tour, a quelques secondes pour citer une chanson dont les paroles contiennent ce mot, et c'est le jeu qui vérifie la réponse. Il se joue de 1 à 8 joueurs, avec des mots en français, en anglais ou en espagnol.",
+            role: [
+                "J'ai imaginé le jeu et mené sa conception : les règles, le déroulé d'une partie, les fonctions à garder ou à abandonner, et l'ambiance visuelle. Avant de construire, j'ai fait préparer plusieurs maquettes pour comparer les styles, les transitions et l'écran des salons, puis j'ai tranché.",
+                "J'ai ensuite essayé chaque version et noté ce qui n'allait pas : une chanson mal reconnue, un bouton mal placé, une couleur peu lisible, une animation trop rapide.",
+                "Pour le code, j'ai travaillé avec l'IA dans une boucle agentique : elle réalise une étape, la teste, puis me demande mes retours avant de passer à la suivante."
+            ],
+            choix: [
+                "Le jeu est fait en JavaScript avec Vite, sans framework, pour rester léger. Three.js anime le mot en 3D et le décor, et Web Audio génère tous les sons, sans aucun fichier audio.",
+                "Les paroles sont vérifiées avec LRCLIB, une base gratuite. Si une chanson est introuvable, ce sont les joueurs qui décident.",
+                "Pour jouer à distance, un serveur Cloudflare relie les joueurs d'un salon grâce à un code de quatre lettres. Un joueur déconnecté garde sa place pendant une minute."
+            ],
+            difficultes: [
+                "Le style a demandé beaucoup d'essais. J'ai comparé deux ambiances, « Néon de nuit » et « Pop arcade colorée », puis réglé une à une les couleurs, le décor 3D et l'animation qui annonce le joueur suivant.",
+                "Proposer une bonne chanson en fin de tour était aussi délicat : il en fallait une connue, qui contienne vraiment le mot. Le jeu classe les titres selon leur popularité sur Deezer, puis vérifie leurs paroles. Il a fallu limiter le nombre de vérifications, car LRCLIB bloquait les demandes trop nombreuses."
+            ],
+            resultats: "Le jeu est en ligne et gratuit, sur ordinateur comme sur téléphone. Les personnes qui y ont joué ont aimé le principe et la clarté de l'interface. Plus de 250 tests automatiques vérifient son fonctionnement."
+        }
     },
     {
         slug: "tasklist-app",
