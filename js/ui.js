@@ -279,39 +279,43 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
     return s;
   };
   const show = (el) => gsap.set(el, { opacity: 1 });
-  const titleChars = [];
-  const TITLE_EASE = ['expo.out', 'power4.out', 'steps(1)', 'back.out(1.6)'];
   const inView = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; };
+
+  // Titres des sections : ils s'animent dès qu'ils entrent en bas de l'écran, sans attendre le changement de genre,
+  // puis restent affichés (ni sortie, ni nouvelle entrée). La Présentation a son entrée à part, dans reveal(0).
+  const TITRES = '.titre, .accueil-nom';
+  const TITLE_EASE = [null, 'power4.out', 'elastic.out(1, 0.6)', 'back.out(1.6)'];
+  sections.forEach((sec, i) => {
+    if (i === 0) return;
+    const titre = sec.querySelector('.titre');
+    triggers.push(ScrollTrigger.create({
+      trigger: titre, start: 'top bottom', once: true,
+      onEnter: () => {
+        show(titre);
+        if (!reduced) gsap.from(split(titre, 'chars').chars, { yPercent: 110, opacity: 0, stagger: 0.018, duration: 0.7, ease: TITLE_EASE[i] });
+      },
+    }));
+  });
 
   // Sortie du texte de la section quittée (DA §3.3) : les blocs visibles montent et s'éteignent, 20 ms d'écart.
   function exitSection(k) {
     if (reduced || !revealed.has(k)) return;
-    const els = [...sections[k].querySelectorAll('[data-app]')].filter((el) => inView(el));
+    const els = [...sections[k].querySelectorAll('[data-app]')].filter((el) => !el.matches(TITRES) && inView(el));
     if (!els.length) return;
     gsap.to(els, { y: -18, opacity: 0, stagger: 0.02, duration: 0.3, ease: 'power2.in', overwrite: 'auto' });
   }
 
-  // Retour dans une section déjà vue : le titre rejoue son entrée, le reste revient en place.
+  // Retour dans une section déjà vue : le texte revient en place (le titre n'a pas bougé).
   function replay(i) {
     const sec = sections[i];
     const items = [...sec.querySelectorAll('[data-app]')];
     if (reduced) { gsap.to(items, { opacity: 1, y: 0, duration: 0.4, ease: 'none', overwrite: 'auto' }); return; }
-    const titleEl = sec.querySelector(i === 0 ? '.accueil-nom' : '.titre');
-    const visible = items.filter((el) => el !== titleEl && inView(el));
-    const away = items.filter((el) => el !== titleEl && !inView(el));
+    const visible = items.filter((el) => !el.matches(TITRES) && inView(el));
+    const away = items.filter((el) => !el.matches(TITRES) && !inView(el));
     const hidden = visible.filter((el) => +getComputedStyle(el).opacity < 0.05);
     if (away.length) gsap.set(away, { opacity: 1, y: 0 });
     if (hidden.length) gsap.set(hidden, { y: 14 });
     if (visible.length) gsap.to(visible, { opacity: 1, y: 0, stagger: 0.04, duration: 0.5, ease: 'power3.out', delay: 0.15, overwrite: 'auto' });
-    if (titleEl) {
-      gsap.killTweensOf(titleEl);
-      gsap.set(titleEl, { opacity: 1, y: 0 });
-      const chars = titleChars[i];
-      if (chars) {
-        gsap.killTweensOf(chars);
-        gsap.fromTo(chars, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.018, duration: 0.7, ease: TITLE_EASE[i] });
-      }
-    }
   }
 
   function reveal(i) {
@@ -324,18 +328,10 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
       return;
     }
     const titre = sec.querySelector('.titre');
-    const titleIn = (delay = 0, ease = 'onde') => {
-      if (!titre) return;
-      show(titre);
-      const s = split(titre, 'chars');
-      titleChars[i] = s.chars;
-      gsap.from(s.chars, { yPercent: 110, opacity: 0, stagger: 0.018, duration: 0.7, ease, delay });
-    };
     if (i === 0) {
       const nom = sec.querySelector('.accueil-nom');
       show(nom);
       const s = split(nom, 'chars');
-      titleChars[0] = s.chars;
       gsap.from(s.chars, { yPercent: 110, stagger: 0.024, duration: 1.1, ease: 'expo.out' });
       const acc = sec.querySelector('.accueil-accroche');
       show(acc);
@@ -352,17 +348,14 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
       show(liens);
       gsap.from(liens.children, { x: 12, opacity: 0, stagger: 0.12, duration: 0.6, ease: 'power3.out', delay: 1.4 });
     } else if (i === 1) {
-      titleIn(0, 'power4.out');
       const rows = [...sec.querySelectorAll('.piste')];
       rows.forEach((r, k) => {
         gsap.fromTo(r, { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: 'power4.out', delay: 0.4 + k * 0.121 });
       });
     } else if (i === 2) {
-      titleIn(0, 'elastic.out(1, 0.6)');
       // Seul le titre de la section s'anime ; les expériences sont là d'emblée.
       gsap.set(sec.querySelectorAll('.marche'), { opacity: 1 });
     } else if (i === 3) {
-      titleIn(0, 'back.out(1.6)');
       gsap.to(sec.querySelector('.comp-note'), { opacity: 1, duration: 0.6, delay: 0.4 });
       [...sec.querySelectorAll('.bac')].forEach((b, k) => {
         gsap.fromTo(b, { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'back.out(2)', delay: 0.3 + k * 0.682 + 0.04 });
