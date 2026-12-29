@@ -54,7 +54,7 @@ export function renderContent(content) {
         <span class="piste-fleche" aria-hidden="true">→</span>
         <span class="piste-line">${esc(p.line)}</span>
       </a>
-      <svg class="piste-onde" viewBox="0 0 300 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q25 0 50 4 T100 4 T150 4 T200 4 T250 4 T300 4"/></svg>
+      <svg class="piste-onde" viewBox="0 0 300 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q25 0 50 4 T100 4 T150 4 T200 4 T250 4 T300 4 T350 4 T400 4"/></svg>
     </li>`;
   }).join('');
 

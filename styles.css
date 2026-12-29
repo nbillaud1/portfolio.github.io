@@ -262,7 +262,7 @@ p { max-width: 60ch; }
 .piste-line { grid-column: 2 / 8; margin: 8px 0 0; font-size: 16px; line-height: 1.45; color: rgb(237 232 223 / 0.88); max-width: 56ch; }
 .piste-types { grid-column: 8 / 11; grid-row: 1; font-weight: 600; font-variation-settings: "wdth" 80; font-size: 13px; text-transform: uppercase; letter-spacing: 0.18em; color: var(--papier); }
 .piste-fleche { grid-column: 12 / 13; grid-row: 1; justify-self: end; font-size: 22px; color: var(--ligne); transition: transform 0.25s var(--onde); }
-.piste-onde { position: absolute; left: 0; right: 0; bottom: -4px; height: 8px; width: 100%; opacity: 0; transition: opacity 0.2s; pointer-events: none; overflow: visible; }
+.piste-onde { position: absolute; left: 0; right: 0; bottom: -4px; height: 8px; width: 100%; opacity: 0; transition: opacity 0.2s; pointer-events: none; overflow: hidden; }
 .piste-onde path { stroke: var(--accent); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
 .piste a:hover, .piste a:focus-visible { border-bottom-color: transparent; }
 .piste a:hover .piste-titre, .piste a:focus-visible .piste-titre { color: var(--accent); }
