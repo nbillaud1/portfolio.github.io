@@ -304,15 +304,33 @@ const PROJECTS = [
     {
         slug: "ssbutips",
         title: "SSBUTips",
-        tagline: "Site d'astuces Smash Bros. Ultimate, fusionné avec « citelestous ».",
+        tagline: "Site d'astuces et quiz sur Super Smash Bros. Ultimate.",
         kind: "Projet personnel",
-        year: "À compléter",
-        team: "À compléter",
-        stack: ["Web"],
+        year: "2025-2026",
+        team: "Solo",
+        stack: ["HTML", "CSS", "JavaScript", "PHP", "MySQL", "GitHub Actions"],
         acs: ["AC31.02", "AC31.03"], // à valider
-        links: [{ label: "Code sur GitHub", url: "https://github.com/nbillaud1/cite_les_tous" }],
+        links: [
+            { label: "Voir le site", url: "https://nbillaud1.github.io/cite_les_tous/" },
+            { label: "Code sur GitHub", url: "https://github.com/nbillaud1/cite_les_tous" }
+        ],
         video: "assets/projets/ssbutips/demo.mp4",
-        images: []
+        images: [],
+        sections: {
+            contexte: "Je joue à Super Smash Bros. Ultimate, un jeu de combat de Nintendo qui réunit 86 personnages. J'ai créé ce site personnel pour partager ce que je sais du jeu.",
+            objectif: "Réunir au même endroit des astuces claires pour progresser et un quiz pour s'amuser : retrouver les 86 combattants de mémoire, en 15 minutes.",
+            role: [
+                "J'ai conçu le site : les rubriques, les textes des astuces, le style inspiré du menu du jeu et les règles du quiz.",
+                "Pour le quiz, je me suis aussi appuyé sur l'IA, en l'encadrant du début à la fin : je décidais de ce qu'elle devait faire, puis je vérifiais le résultat."
+            ],
+            choix: [
+                "Les pages d'astuces sont en HTML et CSS, sans framework. Elles partagent leur thème avec le quiz, et chaque rubrique a sa couleur.",
+                "Le quiz est en PHP avec une base MySQL, qui contient les combattants, leur image et leurs autres noms. Le chronomètre et la vérification des réponses sont en JavaScript.",
+                "La saisie est tolérante : le quiz accepte les accents oubliés, les noms anglais et les petites fautes de frappe. Si la réponse peut désigner deux combattants, il la refuse."
+            ],
+            difficultes: "Le plus difficile a été de mettre le quiz en ligne. GitHub Pages est gratuit, mais n'exécute pas le PHP et n'a pas de base de données. La solution : à chaque mise à jour, GitHub Actions lance le PHP une seule fois avec une base temporaire, enregistre les pages obtenues et les publie. Le quiz fonctionne ensuite entièrement dans le navigateur.",
+            resultats: "Le site est en ligne et gratuit, avec cinq rubriques d'astuces et le quiz complet. Il s'adapte aux ordinateurs comme aux téléphones, et se met à jour tout seul à chaque changement du code."
+        }
     },
     {
         slug: "landing-pages",
