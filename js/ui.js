@@ -147,17 +147,15 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
   }
 
   // ----- Platine -----
-  // Secteurs AUTOUR du disque (rayon 140 px) : quart haut-gauche puis gauche, de 270° (haut) à 145°, libellés calés
-  // à droite sur un rayon de 165 px : ni sur les sillons, ni sur le bras (à droite), ni sous le bas de l'écran.
-  const R = 165;
+  // Secteurs à gauche du disque (rayon 140 px), libellés calés à droite sur un cercle de 165 px, un tous les 52 px
+  // en hauteur : écart régulier, ni sur les sillons, ni sur le bras (à droite), ni sous le bas de l'écran.
+  const place = (i) => { const y = -150 + i * 52; return `translate:calc(-100% - ${Math.sqrt(165 ** 2 - y ** 2).toFixed(1)}px) calc(-50% + ${y}px)`; };
   secteursEl.innerHTML = GENRES.map((g, i) => {
-    const a = ((270 - i * 25) * Math.PI) / 180;
-    return `<li><button type="button" class="secteur" data-i="${i}" style="--c:${g.palette.line};transform:translate(calc(-100% + ${(Math.cos(a) * R).toFixed(1)}px), calc(-50% + ${(Math.sin(a) * R).toFixed(1)}px))" aria-label="${esc(g.section)}, ${esc(g.label)}" tabindex="-1">${esc(g.section)}<small>${esc(g.label)}</small></button></li>`;
+    return `<li><button type="button" class="secteur" data-i="${i}" style="--c:${g.palette.line};${place(i)}" aria-label="${esc(g.section)}, ${esc(g.label)}" tabindex="-1">${esc(g.section)}<small>${esc(g.label)}</small></button></li>`;
   }).join('') + (() => {
     // Secteur de plus, sur la platine seulement : lien vers la version simple, en jaune comme le disque « Simple » de l'entrée.
-    const a = ((270 - GENRES.length * 25) * Math.PI) / 180;
     const t = TEXTES_V2.platine;
-    return `<li><a class="secteur" href="simple/" style="--c:#F2C230;transform:translate(calc(-100% + ${(Math.cos(a) * R).toFixed(1)}px), calc(-50% + ${(Math.sin(a) * R).toFixed(1)}px))" tabindex="-1">${esc(t.simple)}<small>${esc(t.simpleDetail)}</small></a></li>`;
+    return `<li><a class="secteur" href="simple/" style="--c:#F2C230;${place(GENRES.length)}" tabindex="-1">${esc(t.simple)}<small>${esc(t.simpleDetail)}</small></a></li>`;
   })();
   const secteurs = [...secteursEl.querySelectorAll('.secteur')];
   const ouvrir = document.createElement('button');

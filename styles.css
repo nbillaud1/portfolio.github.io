@@ -325,6 +325,14 @@ p { max-width: 60ch; }
 /* ---------- Platine ---------- */
 .platine { position: fixed; right: 32px; bottom: 32px; z-index: 20; }
 .platine[hidden] { display: none; }
+/* Halo flou derrière les libellés quand la platine est ouverte, fondu au bord : les noms restent lisibles sur le texte de la page. */
+.platine::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 780px; height: 780px; margin: -390px 0 0 -390px; border-radius: 50%; pointer-events: none;
+  background: rgb(0 0 0 / 0.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.platine.ouvert::before { opacity: 1; }
 .platine-zone {
   --d: 88px; position: relative; width: var(--d); height: var(--d);
   transition: width 0.45s var(--onde), height 0.45s var(--onde);
@@ -346,17 +354,20 @@ p { max-width: 60ch; }
 .platine-secteurs { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; pointer-events: none; }
 .platine-secteurs li { position: absolute; left: 50%; top: 50%; }
 .secteur {
-  position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: right;
+  position: absolute; white-space: nowrap; text-align: right; transform-origin: 100% 50%;
   font-weight: 600; font-variation-settings: "wdth" 80; font-size: 14px; line-height: 1.25; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--c); opacity: 0; padding: 10px 8px; text-shadow: 0 0 10px #000, 0 0 3px #000; text-decoration: none;
-  transition: opacity 0.3s;
+  transition: opacity 0.3s, scale 0.3s var(--onde);
 }
 .secteur small { display: block; font-size: 11px; letter-spacing: 0.18em; opacity: 0.8; }
 .platine.ouvert .platine-secteurs { pointer-events: auto; }
 .platine.ouvert .secteur { opacity: 0.75; }
 /* Zone de survol invisible en quart de cercle sous l'arc des libellés : la souris ne « sort » plus entre deux secteurs. */
-.platine.ouvert .platine-zone::before { content: ''; position: absolute; right: 50%; bottom: calc(50% - 60px); width: 310px; height: 310px; border-radius: 100% 0 0 0; }
+.platine.ouvert .platine-zone::before { content: ''; position: absolute; right: 50%; bottom: calc(50% - 84px); width: 330px; height: 330px; border-radius: 100% 0 0 0; }
 .platine.ouvert .secteur:hover, .platine.ouvert .secteur:focus-visible, .platine.ouvert .secteur[aria-current="true"] { opacity: 1; }
+/* Libellé visé : plus grand, les autres s'effacent. */
+.platine.ouvert .platine-secteurs:has(.secteur:hover, .secteur:focus-visible) .secteur:not(:hover, :focus-visible) { opacity: 0.4; }
+.platine.ouvert .secteur:hover, .platine.ouvert .secteur:focus-visible { scale: 1.25; }
 .platine-ouvrir { position: absolute; inset: 0; border-radius: 50%; }
 
 /* ---------- Lecteur ---------- */
@@ -451,6 +462,7 @@ p { max-width: 60ch; }
   .credits { margin-top: 16vh; }
   /* Centrée sans transform : un ancêtre transformé deviendrait le bloc conteneur de la grille des secteurs. */
   .platine { right: 0; left: 0; width: 56px; margin: 0 auto; bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .platine::before { display: none; } /* libellés déjà sur fond noir */
   .platine-zone { --d: 56px; }
   .platine.ouvert .platine-zone { --d: 56px; }
   .platine-bras { display: none; }
@@ -458,7 +470,7 @@ p { max-width: 60ch; }
   /* Grille calée sur l'écran depuis la platine (centrée à 50vw) : indépendante de tout transform posé par une animation. */
   .platine.ouvert .platine-secteurs { position: absolute; inset: auto auto calc(100% + 12px) calc(28px - 50vw); width: 100vw; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 0 12px; }
   .platine-secteurs li { position: static; }
-  .platine.ouvert .secteur { position: static; transform: none !important; display: block; width: 100%; padding: 10px 4px; opacity: 0.7; background: #000; text-align: center; font-size: 12px; }
+  .platine.ouvert .secteur { position: static; translate: none !important; scale: none !important; display: block; width: 100%; padding: 10px 4px; opacity: 1 !important; background: #000; text-align: center; font-size: 12px; }
   .secteur small { font-size: 10px; }
   /* Lecteur : pause et couper ; le nom du genre passe au-dessus des boutons, à gauche de la platine. */
   .lecteur { left: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); gap: 8px; }
@@ -469,7 +481,7 @@ p { max-width: 60ch; }
 /* ---------- Mouvement réduit ---------- */
 @media (prefers-reduced-motion: reduce) {
   .defiler-trait i, .piste-onde path { animation: none; }
-  .platine-zone, .platine-bras, .entree-btn, .piste-fleche, .piste .v-disque, .piste .v-rotor, .piste .v-manchon { transition: none; }
+  .platine-zone, .platine-bras, .entree-btn, .piste-fleche, .piste .v-disque, .piste .v-rotor, .piste .v-manchon, .secteur { transition: none; }
 }
 
 /* ---------- Fiche d'un projet (js/fiche.js) : panneau aux couleurs house de la section Projets ---------- */
