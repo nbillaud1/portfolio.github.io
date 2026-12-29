@@ -199,7 +199,7 @@ const PROJECTS = [
         sections: {
             contexte: "J'ai commencé ce casse-briques en juin 2025, sur mon temps libre, pour pratiquer Java et découvrir JavaFX.",
             objectif: "Recréer un classique du jeu vidéo et le rendre agréable à jouer : des niveaux de plus en plus difficiles, un score, et une pression qui monte avec un mur de briques qui descend vers la raquette.",
-            role: "J'ai mené ce projet seul, des règles du jeu à l'interface. La première version posait les bases : le mur, la balle, la raquette, le son et le choix du décor. Les niveaux, les vies, le score avec combo, le record enregistré et les décors animés sont venus ensuite.",
+            role: "J'ai mené ce projet seul, des règles du jeu à l'interface. J'ai conçu la physique de la balle, les niveaux, les vies, le score avec combo, le record enregistré, le son et les décors animés.",
             choix: [
                 "Les règles du jeu sont séparées de l'affichage : la partie se calcule sans JavaFX, et l'écran ne fait que la dessiner. On peut donc tester les règles sans ouvrir de fenêtre.",
                 "Le jeu est dessiné sur un Canvas qui s'adapte à la taille de la fenêtre. Les quatre décors (Classique, Montagne, Plage et Forêt) sont dessinés et animés en code, sans aucune image.",
@@ -217,14 +217,29 @@ const PROJECTS = [
         slug: "latice",
         title: "Latice",
         tagline: "Jeu de plateau entre Scrabble et Dominos.",
-        kind: "Projet universitaire",
-        year: "À compléter",
-        team: "Équipe",
-        stack: ["Java", "JavaFX", "Scene Builder"],
+        kind: "SAE",
+        year: "2025",
+        team: "Équipe de 5",
+        stack: ["Java", "JavaFX", "Scene Builder", "Maven", "JUnit"],
         acs: ["AC25.04", "AC21.04", "AC11.04"],
         links: [{ label: "Code sur GitHub", url: "https://github.com/nbillaud1/latice" }],
         video: "assets/projets/latice/demo.mp4",
-        images: []
+        images: [],
+        sections: {
+            contexte: "Latice est une SAE de première année de BUT Informatique, réalisée à cinq d'avril à juin 2025. Il s'agit d'adapter sur ordinateur un jeu de plateau pour deux joueurs, à mi-chemin entre le Scrabble et les dominos.",
+            objectif: "Obtenir une partie jouable du début à la fin, avec toutes les règles. Chaque tuile posée doit partager la forme ou la couleur de toutes ses voisines, et les meilleures poses rapportent des pierres qui permettent de rejouer. Le gagnant est celui qui se débarrasse de ses tuiles, ou qui en a le moins à la fin des tours.",
+            role: "J'étais chef de projet et je me suis occupé principalement de l'interface : le plateau conçu avec Scene Builder, le glisser-déposer des tuiles, les menus, l'écran des règles et les animations. J'ai aussi écrit des tests automatiques pour les règles.",
+            choix: [
+                "Le code suit une séparation modèle, vue, contrôleur : le plateau, les joueurs et les tuiles d'un côté, l'affichage de l'autre. Une classe « arbitre » regroupe les règles de pose.",
+                "L'interface est faite en JavaFX : l'écran de jeu est dessiné dans Scene Builder et son apparence est réglée en CSS.",
+                "L'équipe a partagé son code avec Git et GitHub."
+            ],
+            difficultes: [
+                "Le glisser-déposer des tuiles a été le plus difficile. Il fallait retrouver la case visée à partir de la position de la souris, puis vérifier la pose avant de l'accepter.",
+                "Une grille invisible, placée par-dessus le plateau, reçoit les tuiles et calcule la case. Si la pose est interdite, la tuile revient dans la main du joueur et un message explique pourquoi."
+            ],
+            resultats: "Le jeu est complet : deux joueurs, un nombre de tours au choix, les règles illustrées, la musique et un écran de victoire. Les enseignants nous ont fait de très bons retours, en particulier sur l'interface, qu'ils ont trouvée très jolie."
+        }
     },
     {
         slug: "woos",
