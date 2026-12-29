@@ -70,7 +70,7 @@ const TEXTES = {
         equipe: "Équipe",
         technologies: "Technologies",
         liens: "Liens",                 // bandeau de la fiche (version musicale) : GitHub, site en ligne
-        aucunLien: "À compléter",       // à la place des liens quand un projet n'en a pas
+        aucunLien: "Pas de lien public", // à la place des liens quand un projet n'en a pas
         precedent: "Projet précédent",
         suivant: "Projet suivant",
         captureAVenir: "Capture à venir",
@@ -335,15 +335,30 @@ const PROJECTS = [
     {
         slug: "landing-pages",
         title: "Landing pages",
-        tagline: "Lorem ipsum dolor sit amet, pages d'atterrissage.",
-        kind: "À compléter",
-        year: "À compléter",
-        team: "À compléter",
-        stack: ["HTML", "CSS"],
+        tagline: "Huit modèles de pages de présentation pour artisans et coachs.",
+        kind: "Démarche freelance",
+        year: "2026",
+        team: "Solo",
+        stack: ["HTML", "CSS", "JavaScript"],
         acs: ["AC21.02", "AC11.04"], // à valider
         links: [],
         video: "assets/projets/landing-pages/demo.mp4",
-        images: []
+        images: [],
+        sections: {
+            contexte: "Beaucoup d'artisans et d'indépendants n'ont pas de site, ou un site qui ne les met pas en valeur. J'ai lancé une démarche freelance pour leur proposer une landing page : une page unique qui présente leur activité et donne envie de les contacter.",
+            objectif: "Préparer des modèles par métier, à montrer comme démonstration puis à personnaliser pour chaque client. Un visiteur doit comprendre en quelques secondes ce que fait le professionnel et comment le joindre.",
+            role: "J'ai mené la démarche du début à la fin : le choix des métiers, le contenu et le style de chaque page, puis la relation avec le client. Les huit modèles sont destinés à un plombier, un peintre, un serrurier, un ostéopathe, un thérapeute et trois coachs (sport, nutrition et vie).",
+            choix: [
+                "Chaque modèle tient dans un seul fichier HTML, avec son CSS et très peu de JavaScript. La page est légère, simple à héberger et rapide à personnaliser.",
+                "Toutes les pages guident le visiteur vers une seule action : demander un devis, appeler ou prendre rendez-vous.",
+                "Elles s'adaptent au téléphone, et les animations se coupent pour les personnes qui préfèrent les éviter."
+            ],
+            difficultes: [
+                "Il fallait donner un style propre à chaque métier, sans refaire huit fois la même page. Le plombier a des couleurs vives et un appel d'urgence bien visible, alors que l'ostéopathe a des tons doux et une mise en page calme.",
+                "Il fallait aussi me mettre à la place du client : on ne rassure pas de la même façon quelqu'un qui a une fuite d'eau et quelqu'un qui cherche un thérapeute."
+            ],
+            resultats: "Les huit modèles sont prêts à être personnalisés. Mon premier client est satisfait : en un mois, sa page lui a apporté trois clients réguliers de plus."
+        }
     },
     {
         slug: "road-404",
