@@ -168,7 +168,12 @@ const EXPERIENCES = [
         period: "Avril - Juin 2026",
         role: "Stage Développeur",
         org: "Technicentre Industriel Charentes-Périgord - SNCF",
-        text: LOREM[0]
+        text: [
+            "Huit semaines au Pôle DIGITAL, pour moderniser ses outils internes.",
+            "Refonte complète du SharePoint du pôle : tri des documents, nouvelle architecture et navigation simplifiée.",
+            "OnTrack : application d'aide qui répond aux questions des agents des ateliers sur leurs logiciels (PowerApps, Dataverse).",
+            "EcoFlux : application de réservation d'énergie en dehors des horaires d'ouverture, avec tableau de bord et notifications automatiques (PowerApps, Power Automate)."
+        ]
     }
 ];
 
@@ -268,7 +273,7 @@ const PROJECTS = [
         year: "2026",
         team: "Équipe de 5",
         stack: ["Vue.js", "Spring Boot", "MySQL", "PWA"],
-        acs: ["AC21.02", "AC24.03", "AC25.02"], // à valider
+        acs: ["AC21.02", "AC24.03", "AC25.02"],
         links: [],
         video: "assets/projets/road-404/demo.mp4",
         images: []
