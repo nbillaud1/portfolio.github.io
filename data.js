@@ -192,7 +192,7 @@ const PROJECTS = [
         year: "2025 - 2026",
         team: "Solo",
         stack: ["Java", "JavaFX", "Scene Builder", "Maven", "JUnit"],
-        acs: ["AC11.01", "AC12.01"], // à valider
+        acs: ["AC11.01", "AC11.04", "AC12.01"],
         links: [{ label: "Code sur GitHub", url: "https://github.com/nbillaud1/breakout" }],
         video: "assets/projets/brick-breaker/demo.mp4",
         images: [],
@@ -221,7 +221,7 @@ const PROJECTS = [
         year: "2025",
         team: "Équipe de 5",
         stack: ["Java", "JavaFX", "Scene Builder", "Maven", "JUnit"],
-        acs: ["AC25.04", "AC21.04", "AC11.04"],
+        acs: ["AC25.04", "AC21.04", "AC11.04", "AC26.03"],
         links: [{ label: "Code sur GitHub", url: "https://github.com/nbillaud1/latice" }],
         video: "assets/projets/latice/demo.mp4",
         images: [],
@@ -249,7 +249,7 @@ const PROJECTS = [
         year: "2026",
         team: "Solo",
         stack: ["JavaScript", "Vite", "Three.js", "Web Audio", "Cloudflare Workers"],
-        acs: ["AC23.01", "AC21.04", "AC31.03"], // à valider
+        acs: ["AC21.01", "AC23.01", "AC21.04", "AC31.03"],
         links: [
             { label: "Jouer en ligne", url: "https://nbillaud1.github.io/woos/" },
             { label: "Code sur GitHub", url: "https://github.com/nbillaud1/woos" }
@@ -284,7 +284,7 @@ const PROJECTS = [
         year: "2026",
         team: "Équipe de 2",
         stack: ["Kotlin", "Jetpack Compose", "Room", "Android Studio"],
-        acs: ["AC21.03", "AC11.04"], // à valider
+        acs: ["AC21.03", "AC11.04", "AC14.01"],
         links: [{ label: "Code sur GitHub", url: "https://github.com/nbillaud1/task_list_app" }],
         video: "assets/projets/tasklist-app/demo.mp4",
         images: [],
@@ -309,7 +309,7 @@ const PROJECTS = [
         year: "2025-2026",
         team: "Solo",
         stack: ["HTML", "CSS", "JavaScript", "PHP", "MySQL", "GitHub Actions"],
-        acs: ["AC31.02", "AC31.03"], // à valider
+        acs: ["AC31.03", "AC14.01"],
         links: [
             { label: "Voir le site", url: "https://nbillaud1.github.io/cite_les_tous/" },
             { label: "Code sur GitHub", url: "https://github.com/nbillaud1/cite_les_tous" }
@@ -340,7 +340,7 @@ const PROJECTS = [
         year: "2026",
         team: "Solo",
         stack: ["HTML", "CSS", "JavaScript"],
-        acs: ["AC21.02", "AC11.04"], // à valider
+        acs: ["AC21.02", "AC11.04", "AC15.01"],
         links: [],
         video: "assets/projets/landing-pages/demo.mp4",
         images: [],
@@ -368,7 +368,7 @@ const PROJECTS = [
         year: "2026",
         team: "Équipe de 5",
         stack: ["Vue.js", "Spring Boot", "MySQL", "PWA", "Docker"],
-        acs: ["AC21.02", "AC24.03", "AC25.02"],
+        acs: ["AC21.02", "AC24.03", "AC25.02", "AC36.04"],
         links: [
             { label: "Documentation", url: "https://les-baroudeurs-du-bit.github.io/mkdocs/" },
             { label: "Manuel d'utilisation", url: "https://les-baroudeurs-du-bit.github.io/mkdocs_manuel_utilisation/" }
