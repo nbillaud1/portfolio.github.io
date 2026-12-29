@@ -9,7 +9,8 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const vide = (v) => !v || v === 'À compléter';
 const num = (k) => String(k + 1).padStart(2, '0');
 const CLES = ['contexte', 'objectif', 'role', 'choix', 'difficultes', 'resultats'];
-const ACS = Object.fromEntries(COMPETENCES.flatMap((c) => c.levels.flatMap((l) => l.acs)));
+// code AC -> { label, comp } : comp est le nom de la compétence travaillée
+const ACS = Object.fromEntries(COMPETENCES.flatMap((c) => c.levels.flatMap((l) => l.acs.map(([code, label]) => [code, { label, comp: c.name }]))));
 
 // Visuel du manchon : ondes superposées et un cercle
 const ART = Array.from({ length: 14 }, (_, k) => {
@@ -104,7 +105,7 @@ function html(i) {
         <div class="f-textes">
           ${CLES.map((k) => `<section class="f-sec" id="f-${k}"><h3>${esc(T.sections[k])}</h3>${texte(k)}</section>`).join('')}
           <section class="f-sec" id="f-competences"><h3>${esc(T.sections.competences)}</h3>
-            <ul class="f-acs">${p.acs.map((a) => `<li><b>${esc(a)}</b><span>${esc(ACS[a] || '')}</span></li>`).join('')}</ul>
+            <ul class="f-acs">${p.acs.map((a) => `<li><b>${esc(ACS[a]?.comp || '')}</b><span><strong>${esc(a)}</strong>${esc(ACS[a]?.label || '')}</span></li>`).join('')}</ul>
           </section>
         </div>
       </div>
@@ -299,6 +300,7 @@ export function createFiche({ reduced, stop, start, derriere }) {
 
   function ouvrir(i, depuis, parHistorique) {
     if (tl) return;
+    el.hidden = false; // avant remplir : un élément masqué ignore scrollTop, la fiche garderait l'ancienne hauteur
     const traits = remplir(i);
     if (ouvert) { history.replaceState({ fiche: i }, ''); poser(traits); el.querySelector('[data-fermer]').focus(); return; }
     if (!parHistorique) history.pushState({ fiche: i }, '');
@@ -307,7 +309,6 @@ export function createFiche({ reduced, stop, start, derriere }) {
     stop();
     derriere.forEach((d) => { d.inert = true; });
     document.documentElement.classList.add('fiche-ouverte');
-    el.hidden = false;
     gsap.set(el, { opacity: 1 });
     cachee = depuis && depuis.querySelector('.pochette');
     if (reduced || !cachee) {

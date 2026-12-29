@@ -52,7 +52,7 @@ function goGenre(i, via = 'scroll') {
 }
 
 ui = createUI({
-  mobile, reduced, audio,
+  content, mobile, reduced, audio,
   onGenre: goGenre,
   onRing: (x) => scene && scene.interfaceRing(x),
 });

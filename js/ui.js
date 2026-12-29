@@ -65,11 +65,11 @@ export function renderContent(content) {
       ${Array.isArray(e.line) ? `<ul class="marche-texte marche-liste">${e.line.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : `<p class="marche-texte">${esc(e.line)}</p>`}
     </article>`).join('');
 
-  $('[data-competences]').innerHTML = content.competences.liste.map((c) => `
+  $('[data-competences]').innerHTML = content.competences.liste.map((c, i) => `
     <li class="bac" data-app>
       <span class="bac-id">${esc(c.id)}</span>
-      <div><h3 class="bac-court">${esc(c.court)}</h3><p class="bac-intitule">${esc(c.intitule)}</p></div>
-      <p class="bac-def">${esc(c.definition)}</p>
+      <div><h3 class="bac-court"><button type="button" data-comp="${i}" aria-haspopup="dialog">${esc(c.court)}</button></h3><p class="bac-intitule">${esc(c.intitule)}</p></div>
+      <p class="bac-def">${esc(c.definition)} <span class="bac-voir">${esc(T.competences.voir)}</span></p>
     </li>`).join('');
   $('[data-technos]').innerHTML = content.competences.technos.map((t) => `<li>${esc(t.nom)}<b>${t.n}</b></li>`).join('');
 
@@ -84,8 +84,25 @@ export function renderContent(content) {
     .forEach((el) => el.setAttribute('data-app', ''));
 }
 
+// Popup d'une compétence : les projets concernés, puis tous ses AC par niveau, chacun avec ses projets.
+function popCompetence(c, T) {
+  const projets = (liste) => liste.length
+    ? `<ul class="cp-projets">${liste.map((p) => `<li><button type="button" data-projet="${p.i}">${esc(p.titre)}</button></li>`).join('')}</ul>`
+    : `<p class="cp-aucun">${esc(T.aucunProjet)}</p>`;
+  return `<div class="cp-corps">
+    <header class="cp-tete">
+      <div><h3 id="comp-pop-titre" class="bac-court">${esc(c.court)}</h3><p>${esc(c.intitule)} ${esc(c.definition)}</p></div>
+      <button type="button" class="cp-fermer" data-fermer>${esc(T.fermer)}</button>
+    </header>
+    <h4>${esc(T.projets)}</h4>
+    ${projets(c.projets)}
+    ${c.niveaux.map((n) => `<h4>${esc(n.titre)}</h4>
+    <ul class="cp-acs">${n.acs.map((a) => `<li${a.projets.length ? '' : ' class="cp-vide"'}><b>${esc(a.code)}</b><span>${esc(a.label)}</span>${projets(a.projets)}</li>`).join('')}</ul>`).join('')}
+  </div>`;
+}
+
 // ---------- Interface ----------
-export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
+export function createUI({ content, mobile, reduced, audio, onGenre, onRing }) {
   gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
   CustomEase.create('onde', 'M0,0 C0.16,0.84 0.3,1 1,1');
   const root = document.documentElement;
@@ -93,6 +110,7 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
   const sections = [...document.querySelectorAll('.section')];
   const platine = document.getElementById('platine');
   const lecteur = document.getElementById('lecteur');
+  const pop = document.getElementById('comp-pop');
   const disque = platine.querySelector('.platine-disque');
   const bras = platine.querySelector('.platine-bras');
   const secteursEl = platine.querySelector('[data-secteurs]');
@@ -224,7 +242,7 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
     if (!entered) return;
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || pop.open) return;
     if (e.code === 'Space' && !(t && t.tagName === 'BUTTON')) { e.preventDefault(); audio.togglePause(); }
     else if (e.key === 'm' || e.key === 'M') audio.toggleMute();
     else if (/^[1-9]$/.test(e.key) && +e.key <= GENRES.length && !fiche.ouvert) jumpTo(+e.key - 1);
@@ -378,6 +396,25 @@ export function createUI({ mobile, reduced, audio, onGenre, onRing }) {
       fiche.ouvrir(+a.dataset.fiche, a);
     });
   });
+
+  // ----- Popup d'une compétence (<dialog> : Échap, focus et arrière-plan inerte gérés par le navigateur) -----
+  document.querySelectorAll('[data-comp]').forEach((b) => {
+    on(b, 'click', () => {
+      pop.innerHTML = popCompetence(content.competences.liste[+b.dataset.comp], content.textes.competences);
+      if (lenis) lenis.stop();
+      pop.showModal();
+      pop.scrollTop = 0;
+    });
+  });
+  on(pop, 'click', (e) => {
+    const p = e.target.closest('[data-projet]');
+    // e.target === pop : clic sur le fond, autour de la popup
+    if (p || e.target === pop || e.target.closest('[data-fermer]')) pop.close();
+    if (p) fiche.ouvrir(+p.dataset.projet); // après close() : le focus est revenu sur la compétence, la fiche l'y rendra
+  });
+  // « close » arrive après l'ouverture d'une fiche : ne pas relancer le défilement derrière elle
+  on(pop, 'close', () => { if (lenis && !fiche.ouvert) lenis.start(); });
+  on(window, 'popstate', () => pop.close());
 
   // Survol d'une piste : un anneau part dans la nappe
   document.querySelectorAll('.piste a').forEach((a) => {

@@ -311,6 +311,52 @@ p { max-width: 60ch; }
 .bac-court { margin: 0; font-size: 56px; line-height: 1; color: var(--accent); }
 .bac-intitule { margin: 6px 0 0; font-size: 14px; font-weight: 600; font-variation-settings: "wdth" 80; text-transform: uppercase; letter-spacing: 0.12em; color: rgb(237 232 223 / 0.82); }
 .bac-def { grid-column: 2; margin: 10px 0 0; font-size: 16px; }
+/* Toute la ligne est cliquable : le bouton du nom s'étend sur le bac */
+.bac { position: relative; }
+.bac-court button { letter-spacing: inherit; text-align: left; transition: color 0.2s; }
+.bac-court button::after { content: ''; position: absolute; inset: -14px; }
+.bac-court button:focus-visible { outline: none; }
+.bac-court button:focus-visible::after { outline: 1px solid var(--accent); }
+.bac-id { transition: background-color 0.2s, color 0.2s; }
+.bac:hover .bac-id { background: var(--ligne); color: #000; }
+.bac:hover .bac-court button { color: var(--ligne); }
+.bac-voir { margin-left: 10px; color: var(--ligne); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+/* Popup d'une compétence (js/ui.js) */
+.comp-pop {
+  width: min(880px, calc(100vw - 32px)); max-height: min(84svh, 900px); padding: 0; overflow-y: auto; overscroll-behavior: contain;
+  --trait: color-mix(in oklab, var(--ligne) 28%, transparent);
+  border: 1px solid var(--trait); background: var(--fond); color: var(--papier);
+}
+.comp-pop::backdrop { background: rgb(0 0 0 / 0.72); }
+.comp-pop[open] { animation: pop 0.35s var(--onde); }
+@keyframes pop { from { opacity: 0; transform: translateY(16px); } }
+html:has(.comp-pop[open]) body { overflow: hidden; }
+.cp-corps { padding: 0 36px 36px; }
+.cp-tete { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 32px 0 18px; background: var(--fond); }
+.cp-tete p { margin: 10px 0 0; font-size: 16px; }
+.cp-fermer { flex: none; padding: 6px 14px; border: 1px solid var(--ligne); font-weight: 600; font-size: 15px; }
+.cp-fermer:hover { background: var(--ligne); color: #000; }
+.comp-pop h4 { margin: 34px 0 12px; font-weight: 600; font-size: 16px; color: var(--accent); }
+.comp-pop .cp-tete + h4 { margin-top: 10px; }
+.cp-projets { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-projets button { padding: 4px 11px; border: 1px solid var(--ligne); font-weight: 600; font-size: 14px; line-height: 1.4; text-align: left; }
+.cp-projets button:hover { background: var(--ligne); color: #000; }
+.comp-pop :focus-visible { outline-offset: 3px; }
+.cp-acs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--trait); }
+.cp-acs > li { display: grid; grid-template-columns: 76px 1fr 1fr; gap: 6px 20px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--trait); font-size: 16px; line-height: 1.4; }
+.cp-acs b { font-weight: 800; font-variation-settings: "wdth" 75; color: var(--ligne); letter-spacing: 0.04em; }
+.cp-vide > span, .comp-pop .cp-aucun { color: rgb(237 232 223 / 0.62); }
+.comp-pop .cp-aucun { margin: 0; font-size: 14px; }
+@media (max-width: 767px) {
+  .bac-voir { display: block; width: fit-content; margin: 4px 0 0; }
+  .cp-corps { padding: 0 20px 24px; }
+  .cp-tete { padding-top: 22px; }
+  .cp-acs > li { grid-template-columns: 70px 1fr; }
+  .cp-acs > li > :last-child { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .comp-pop[open] { animation: none; } }
+
 .technos { margin-top: 72px; }
 .technos ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 26px; }
 .technos li { font-size: 16px; }
@@ -579,6 +625,7 @@ p { max-width: 60ch; }
 .f-acs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--trait); }
 .f-acs li { display: grid; grid-template-columns: 110px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--trait); font-size: 16px; }
 .f-acs b { font-weight: 800; font-variation-settings: "wdth" 75; color: var(--ligne); letter-spacing: 0.04em; }
+.f-acs strong { display: block; font-weight: 600; color: var(--accent); } /* numéro de l'AC, au-dessus de son intitulé ; la compétence est à gauche */
 
 /* Projet précédent / suivant */
 .f-nav { border-top: 1px solid var(--trait); }

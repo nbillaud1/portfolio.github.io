@@ -143,7 +143,12 @@ const TEXTES_V2 = {
     competences: {
         note: "Référentiel du BUT Informatique, parcours RADCV.",
         niveau: "Niveau",                                    // affiché « Niveau : Confirmé. »
-        technos: "Technos les plus présentes (projets et travaux d'école qui les citent)"
+        technos: "Technos les plus présentes (projets et travaux d'école qui les citent)",
+        // Popup d'une compétence (au clic) : ses projets, puis tous ses AC avec les projets associés
+        voir: "Voir les projets associés",
+        projets: "Projets concernés",
+        aucunProjet: "Pas encore de projet",
+        fermer: "Fermer"
     },
     // Fiche d'un projet (panneau ouvert depuis la tracklist) : mêmes textes que la page projet du site simple
     projet: TEXTES.pageProjet

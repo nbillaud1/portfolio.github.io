@@ -8,6 +8,10 @@ const T = TEXTES_V2;
 const technos = {};
 PROJECTS.forEach((p) => p.stack.filter((t) => t !== TODO).forEach((t) => { technos[t] = (technos[t] || 0) + 1; }));
 
+// Projets qui citent au moins un de ces AC (i : rang dans PROJECTS, attendu par la fiche)
+const projetsPour = (codes) => PROJECTS.map((p, i) => ({ i, titre: p.title, acs: p.acs }))
+  .filter((p) => p.acs.some((a) => codes.includes(a)));
+
 export const content = {
   textes: T,
   // Textes repris tels quels de TEXTES_V2 (data.js) : rien n'est recomposé ici.
@@ -42,6 +46,11 @@ export const content = {
       court: c.name,
       intitule: c.desc,
       definition: `${T.competences.niveau} : ${c.level}.`,
+      projets: projetsPour(c.levels.flatMap((l) => l.acs.map(([code]) => code))),
+      niveaux: c.levels.map((l, n) => ({
+        titre: `${T.competences.niveau} ${n + 1} : ${l.title}`,
+        acs: l.acs.map(([code, label]) => ({ code, label, projets: projetsPour([code]) })),
+      })),
     })),
     technos: Object.entries(technos).sort((a, b) => b[1] - a[1]).map(([nom, n]) => ({ nom, n })),
   },
