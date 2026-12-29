@@ -11,7 +11,7 @@ const PROFILE = {
     name: "Nathan Billaud",
     status: "BUT Informatique · 3ᵉ année",
     school: "IUT de Limoges",
-    intro: "Actuellement à la recherche d'un stage entre Février et Juin 2027, je peux m'intégrer à votre entreprise afin de développer des services facilitant votre quotidien (sites web, applications, etc.)",
+    intro: "Actuellement à la recherche d'une alternance et d'une école d'ingénieur à partir de Septembre 2027, je peux m'intégrer à votre entreprise afin de développer des services facilitant votre quotidien (sites web, applications, etc.). En dehors du code, je suis passionné par la musique.",
     github: "https://github.com/nbillaud1",
     email: "natbildev@gmail.com", // affiche un bouton « M'écrire » si rempli
     linkedin: "https://www.linkedin.com/in/nathan-billaud1/",
@@ -187,15 +187,31 @@ const PROJECTS = [
     {
         slug: "brick-breaker",
         title: "Brick Breaker",
-        tagline: "Lorem ipsum dolor sit amet, casse-briques.",
-        kind: "À compléter",
-        year: "À compléter",
-        team: "À compléter",
-        stack: ["À compléter"],
+        tagline: "Casse-briques en Java : cinq niveaux et un mur qui descend.",
+        kind: "Projet personnel",
+        year: "2025 - 2026",
+        team: "Solo",
+        stack: ["Java", "JavaFX", "Scene Builder", "Maven", "JUnit"],
         acs: ["AC11.01", "AC12.01"], // à valider
         links: [{ label: "Code sur GitHub", url: "https://github.com/nbillaud1/breakout" }],
         video: "assets/projets/brick-breaker/demo.mp4",
-        images: []
+        images: [],
+        sections: {
+            contexte: "J'ai commencé ce casse-briques en juin 2025, sur mon temps libre, pour pratiquer Java et découvrir JavaFX.",
+            objectif: "Recréer un classique du jeu vidéo et le rendre agréable à jouer : des niveaux de plus en plus difficiles, un score, et une pression qui monte avec un mur de briques qui descend vers la raquette.",
+            role: "J'ai mené ce projet seul, des règles du jeu à l'interface. La première version posait les bases : le mur, la balle, la raquette, le son et le choix du décor. Les niveaux, les vies, le score avec combo, le record enregistré et les décors animés sont venus ensuite.",
+            choix: [
+                "Les règles du jeu sont séparées de l'affichage : la partie se calcule sans JavaFX, et l'écran ne fait que la dessiner. On peut donc tester les règles sans ouvrir de fenêtre.",
+                "Le jeu est dessiné sur un Canvas qui s'adapte à la taille de la fenêtre. Les quatre décors (Classique, Montagne, Plage et Forêt) sont dessinés et animés en code, sans aucune image.",
+                "Chaque niveau est décrit par quelques lignes de texte, où un chiffre donne la résistance de la brique. Ajouter un niveau ne demande pas de toucher au reste du jeu."
+            ],
+            difficultes: [
+                "Les rebonds de la balle ont demandé le plus de travail. Au début, ils étaient peu naturels. Maintenant, l'angle dépend de l'endroit où la balle touche la raquette.",
+                "Une brique pouvait aussi perdre plusieurs points en une seule touche, car la balle restait enfoncée dedans d'une image à l'autre. Elle est maintenant replacée au bord de la brique, et un test vérifie ce cas.",
+                "Il a aussi fallu découvrir JavaFX en avançant : l'animation, le son et la création d'écrans avec Scene Builder."
+            ],
+            resultats: "Le jeu est complet : cinq niveaux, trois vies, quatre décors et un record gardé d'une partie à l'autre. Sept tests automatiques couvrent les règles, dont un joueur simulé qui termine tous les niveaux."
+        }
     },
     {
         slug: "latice",
