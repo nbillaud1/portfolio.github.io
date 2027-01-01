@@ -297,11 +297,9 @@ p { max-width: 60ch; }
 .marche-liste li::marker { color: var(--ligne); }
 
 /* 05 · Compétences : bacs */
-.comp-grille { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gout); }
-.comp-tete { grid-column: 1 / 6; position: sticky; top: 20vh; align-self: start; }
 .comp-tete .titre { font-size: clamp(44px, 5.2vw, 86px); white-space: nowrap; }
 .comp-note { margin: 22px 0 0; font-size: 15px; color: rgb(237 232 223 / 0.82); }
-.comp-liste { grid-column: 6 / 13; padding-top: 8vh; }
+.comp-liste { padding-top: 5vh; }
 .bacs { list-style: none; margin: 0; padding: 0; display: grid; gap: 44px; }
 .bac { display: grid; grid-template-columns: auto 1fr; column-gap: 20px; align-items: baseline; }
 .bac .cp-nom { position: static; } /* la zone cliquable du bouton reste calée sur toute la ligne */
@@ -328,6 +326,17 @@ p { max-width: 60ch; }
 .bac:hover .bac-id, .bac:hover .cp-niveau { background: var(--ligne); color: #000; }
 .bac:hover .bac-court button { color: var(--ligne); }
 .bac-voir { color: var(--ligne); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+/* Ordinateur : deux lignes de trois (deux colonnes sur tablette), le numéro au-dessus du nom ; les liens d'une ligne sont alignés en bas */
+@media (min-width: 768px) {
+  .bacs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5vh 40px; }
+  .bac { display: flex; flex-direction: column; align-items: flex-start; }
+  .bac-id { margin: 0 0 14px; }
+  .bac .cp-nom { gap: 8px 14px; }
+  .bac .cp-niveau { white-space: nowrap; }
+  .bac .bac-court { font-size: clamp(36px, 3vw, 52px); }
+  .bac-def { margin-top: auto; padding-top: 12px; }
+}
+@media (min-width: 1024px) { .bacs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Popup d'une compétence (js/ui.js) : une pochette de disque ; son vinyle en sort à droite (en haut sur petit écran) et tourne. */
 .comp-pop {
@@ -544,8 +553,6 @@ html:has(.comp-pop[open]) body { overflow: hidden; }
   .marche { padding-left: 28px; }
   .marche-meta { padding-left: 0; }
   .marche:not(:last-child)::before { height: calc(100% + 56px); }
-  .comp-grille { display: block; }
-  .comp-tete { position: static; }
   .comp-liste { padding-top: 40px; }
   .bac-court { font-size: 38px; }
   .credits { margin-top: 16vh; }

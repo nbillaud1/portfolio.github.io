@@ -298,7 +298,8 @@ export function createUI({ content, mobile, reduced, audio, onGenre, onRing }) {
         gsap.fromTo(genreTxt, { yPercent: -100 * dir }, { yPercent: 0, duration: 0.15, ease: 'power2.out' });
       } });
     });
-    gsap.delayedCall(reduced ? 0.1 : dur * 0.6, () => reveal(i));
+    // Compétences : tout de suite, sans attendre la fin du changement de genre
+    gsap.delayedCall(reduced || i === 3 ? 0.1 : dur * 0.6, () => reveal(i));
   }
 
   // ----- Apparitions (DA §5.2) -----
@@ -386,11 +387,11 @@ export function createUI({ content, mobile, reduced, audio, onGenre, onRing }) {
       // Seul le titre de la section s'anime ; les expériences sont là d'emblée.
       gsap.set(sec.querySelectorAll('.marche'), { opacity: 1 });
     } else if (i === 3) {
-      gsap.to(sec.querySelector('.comp-note'), { opacity: 1, duration: 0.6, delay: 0.4 });
+      gsap.to(sec.querySelector('.comp-note'), { opacity: 1, duration: 0.3 });
       [...sec.querySelectorAll('.bac')].forEach((b, k) => {
-        gsap.fromTo(b, { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'back.out(2)', delay: 0.3 + k * 0.682 + 0.04 });
+        gsap.fromTo(b, { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'back.out(2)', delay: k * 0.05 });
       });
-      gsap.fromTo(sec.querySelector('.technos'), { opacity: 0 }, { opacity: 1, duration: 0.8, delay: 0.3 + 6 * 0.682 });
+      gsap.fromTo(sec.querySelector('.technos'), { opacity: 0 }, { opacity: 1, duration: 0.4, delay: 0.3 });
     }
     // Filet de sécurité : rien ne reste invisible
     gsap.delayedCall(5, () => { if (current === i) items.forEach((el) => { if (getComputedStyle(el).opacity === '0') gsap.to(el, { opacity: 1, duration: 0.4 }); }); });
